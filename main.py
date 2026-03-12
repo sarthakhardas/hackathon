@@ -96,7 +96,7 @@
 # # # def connect_dataset(req: ConnectRequest):
 # # #     """
 # # #     Pull full metadata from a Power BI dataset and store in session.
-# # #     This is the main entry point — call this first.
+# # #     This is the main entry point  call this first.
 # # #     """
 # # #     try:
 # # #         metadata = pull_full_metadata(
@@ -540,18 +540,18 @@
 # # #     # Need an active connected dataset
 # # #     dataset_id = store.get_active_dataset_id()
 # # #     if not dataset_id:
-# # #         log_entry["status"] = "skipped — no active dataset"
+# # #         log_entry["status"] = "skipped  no active dataset"
 # # #         return {"received": True, "action": "skipped", "reason": "No dataset connected."}
 
 # # #     old_metadata = store.get_metadata(dataset_id)
 # # #     if not old_metadata:
-# # #         log_entry["status"] = "skipped — no metadata"
+# # #         log_entry["status"] = "skipped  no metadata"
 # # #         return {"received": True, "action": "skipped"}
 
 # # #     # Re-pull PBI metadata using the token stored in .env
 # # #     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
 # # #     if not pbi_token:
-# # #         log_entry["status"] = "skipped — POWERBI_WEBHOOK_TOKEN not set"
+# # #         log_entry["status"] = "skipped  POWERBI_WEBHOOK_TOKEN not set"
 # # #         return {
 # # #             "received": True, "action": "skipped",
 # # #             "reason": "Add POWERBI_WEBHOOK_TOKEN to .env for auto-refresh.",
@@ -599,7 +599,7 @@
 
 # # # @app.get("/webhook/log")
 # # # def get_webhook_log():
-# # #     """See all webhook events received — useful for demo / debugging."""
+# # #     """See all webhook events received  useful for demo / debugging."""
 # # #     return {"events": list(reversed(WEBHOOK_LOG)), "total": len(WEBHOOK_LOG)}
 
 
@@ -707,7 +707,7 @@
 # # def connect_dataset(req: ConnectRequest):
 # #     """
 # #     Pull full metadata from a Power BI dataset and store in session.
-# #     This is the main entry point — call this first.
+# #     This is the main entry point  call this first.
 # #     """
 # #     try:
 # #         metadata = pull_full_metadata(
@@ -1313,18 +1313,18 @@
 # #     # Need an active connected dataset
 # #     dataset_id = store.get_active_dataset_id()
 # #     if not dataset_id:
-# #         log_entry["status"] = "skipped — no active dataset"
+# #         log_entry["status"] = "skipped  no active dataset"
 # #         return {"received": True, "action": "skipped", "reason": "No dataset connected."}
 
 # #     old_metadata = store.get_metadata(dataset_id)
 # #     if not old_metadata:
-# #         log_entry["status"] = "skipped — no metadata"
+# #         log_entry["status"] = "skipped  no metadata"
 # #         return {"received": True, "action": "skipped"}
 
 # #     # Re-pull PBI metadata using the token stored in .env
 # #     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
 # #     if not pbi_token:
-# #         log_entry["status"] = "skipped — POWERBI_WEBHOOK_TOKEN not set"
+# #         log_entry["status"] = "skipped  POWERBI_WEBHOOK_TOKEN not set"
 # #         return {
 # #             "received": True, "action": "skipped",
 # #             "reason": "Add POWERBI_WEBHOOK_TOKEN to .env for auto-refresh.",
@@ -1372,7 +1372,7 @@
 
 # # @app.get("/webhook/log")
 # # def get_webhook_log():
-# #     """See all webhook events received — useful for demo / debugging."""
+# #     """See all webhook events received  useful for demo / debugging."""
 # #     return {"events": list(reversed(WEBHOOK_LOG)), "total": len(WEBHOOK_LOG)}
 
 
@@ -1937,13 +1937,13 @@
 
 #     dataset_id = store.get_active_dataset_id()
 #     if not dataset_id:
-#         log_entry["status"] = "skipped — no active dataset"
+#         log_entry["status"] = "skipped  no active dataset"
 #         return {"received": True, "action": "skipped"}
 
 #     old_metadata = store.get_metadata(dataset_id)
 #     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
 #     if not pbi_token:
-#         log_entry["status"] = "skipped — no POWERBI_WEBHOOK_TOKEN"
+#         log_entry["status"] = "skipped  no POWERBI_WEBHOOK_TOKEN"
 #         return {"received": True, "action": "skipped"}
 
 #     try:
@@ -2089,7 +2089,7 @@
 # # def connect_dataset(req: ConnectRequest):
 # #     """
 # #     Pull full metadata from a Power BI dataset and store in session.
-# #     This is the main entry point — call this first.
+# #     This is the main entry point  call this first.
 # #     """
 # #     try:
 # #         metadata = pull_full_metadata(
@@ -2533,18 +2533,18 @@
 # #     # Need an active connected dataset
 # #     dataset_id = store.get_active_dataset_id()
 # #     if not dataset_id:
-# #         log_entry["status"] = "skipped — no active dataset"
+# #         log_entry["status"] = "skipped  no active dataset"
 # #         return {"received": True, "action": "skipped", "reason": "No dataset connected."}
 
 # #     old_metadata = store.get_metadata(dataset_id)
 # #     if not old_metadata:
-# #         log_entry["status"] = "skipped — no metadata"
+# #         log_entry["status"] = "skipped  no metadata"
 # #         return {"received": True, "action": "skipped"}
 
 # #     # Re-pull PBI metadata using the token stored in .env
 # #     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
 # #     if not pbi_token:
-# #         log_entry["status"] = "skipped — POWERBI_WEBHOOK_TOKEN not set"
+# #         log_entry["status"] = "skipped  POWERBI_WEBHOOK_TOKEN not set"
 # #         return {
 # #             "received": True, "action": "skipped",
 # #             "reason": "Add POWERBI_WEBHOOK_TOKEN to .env for auto-refresh.",
@@ -2592,7 +2592,7 @@
 
 # # @app.get("/webhook/log")
 # # def get_webhook_log():
-# #     """See all webhook events received — useful for demo / debugging."""
+# #     """See all webhook events received  useful for demo / debugging."""
 # #     return {"events": list(reversed(WEBHOOK_LOG)), "total": len(WEBHOOK_LOG)}
 
 
@@ -2700,7 +2700,7 @@
 # def connect_dataset(req: ConnectRequest):
 #     """
 #     Pull full metadata from a Power BI dataset and store in session.
-#     This is the main entry point — call this first.
+#     This is the main entry point  call this first.
 #     """
 #     try:
 #         metadata = pull_full_metadata(
@@ -3306,18 +3306,18 @@
 #     # Need an active connected dataset
 #     dataset_id = store.get_active_dataset_id()
 #     if not dataset_id:
-#         log_entry["status"] = "skipped — no active dataset"
+#         log_entry["status"] = "skipped  no active dataset"
 #         return {"received": True, "action": "skipped", "reason": "No dataset connected."}
 
 #     old_metadata = store.get_metadata(dataset_id)
 #     if not old_metadata:
-#         log_entry["status"] = "skipped — no metadata"
+#         log_entry["status"] = "skipped  no metadata"
 #         return {"received": True, "action": "skipped"}
 
 #     # Re-pull PBI metadata using the token stored in .env
 #     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
 #     if not pbi_token:
-#         log_entry["status"] = "skipped — POWERBI_WEBHOOK_TOKEN not set"
+#         log_entry["status"] = "skipped  POWERBI_WEBHOOK_TOKEN not set"
 #         return {
 #             "received": True, "action": "skipped",
 #             "reason": "Add POWERBI_WEBHOOK_TOKEN to .env for auto-refresh.",
@@ -3365,7 +3365,7 @@
 
 # @app.get("/webhook/log")
 # def get_webhook_log():
-#     """See all webhook events received — useful for demo / debugging."""
+#     """See all webhook events received  useful for demo / debugging."""
 #     return {"events": list(reversed(WEBHOOK_LOG)), "total": len(WEBHOOK_LOG)}
 
 
@@ -3411,7 +3411,7 @@ from core import session_store as store
 
 # ─── BULLETPROOF in-memory doc store ─────────────────────────────────────────
 # Each dataset_id maps to {doc_type: content_string}.
-# _save_doc writes ONLY the specified doc_type key — never touches others.
+# _save_doc writes ONLY the specified doc_type key  never touches others.
 # This guarantees TDD never overwrites BRD, and export always returns the
 # correct content for the requested doc_type.
 _DOC_STORE: dict = {}
@@ -3579,7 +3579,7 @@ def generate_single(doc_type: str, dataset_id: str = Query(...)):
 
         print(f"[GEN] {doc_type} generated: {len(content)} chars. First 100: {content[:100]}")
 
-        # Save ONLY this doc_type — never touch other doc types
+        # Save ONLY this doc_type  never touch other doc types
         _save_doc(dataset_id, doc_type, content)
 
         return {
@@ -3944,13 +3944,13 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
 
     dataset_id = store.get_active_dataset_id()
     if not dataset_id:
-        log_entry["status"] = "skipped — no active dataset"
+        log_entry["status"] = "skipped  no active dataset"
         return {"received": True, "action": "skipped"}
 
     old_metadata = store.get_metadata(dataset_id)
     pbi_token = os.getenv("POWERBI_WEBHOOK_TOKEN", "")
     if not pbi_token:
-        log_entry["status"] = "skipped — no POWERBI_WEBHOOK_TOKEN"
+        log_entry["status"] = "skipped  no POWERBI_WEBHOOK_TOKEN"
         return {"received": True, "action": "skipped"}
 
     try:

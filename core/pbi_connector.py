@@ -1,6 +1,6 @@
 # # # core/pbi_connector.py
 # # # ─────────────────────────────────────────────────────────────────────────────
-# # # Power BI REST API connector — no MSAL, uses a raw Bearer token
+# # # Power BI REST API connector  no MSAL, uses a raw Bearer token
 # # # For prototype: paste your token from browser DevTools
 # # # ─────────────────────────────────────────────────────────────────────────────
 
@@ -65,7 +65,7 @@
 # #         data = _get(url, token)
 # #         return data.get("value", [])
 # #     except Exception:
-# #         return []  # datasource info may be restricted — non-fatal
+# #         return []  # datasource info may be restricted  non-fatal
 
 
 # # def execute_dax(token: str, dataset_id: str, dax_query: str, workspace_id: Optional[str] = None) -> dict:
@@ -85,7 +85,7 @@
 
 
 # # def get_refresh_history(token: str, dataset_id: str, workspace_id: Optional[str] = None) -> list[dict]:
-# #     """Return dataset refresh history — useful for QA reports."""
+# #     """Return dataset refresh history  useful for QA reports."""
 # #     if workspace_id:
 # #         url = f"{BASE_URL}/groups/{workspace_id}/datasets/{dataset_id}/refreshes"
 # #     else:
@@ -104,7 +104,7 @@
 # #                         workspace_name: str = "My Workspace") -> dict:
 # #     """
 # #     Pull all available metadata for a dataset and return a unified dict.
-# #     This is the main entry point — feeds into all AI generation.
+# #     This is the main entry point  feeds into all AI generation.
 # #     """
 # #     tables_raw = get_tables(token, dataset_id, workspace_id)
 # #     datasources = get_datasources(token, dataset_id, workspace_id)
@@ -184,11 +184,11 @@
 
 
 # # core/pbi_connector.py
-# # Uses INFO() DAX functions — works on all dataset types without admin perms
+# # Uses INFO() DAX functions  works on all dataset types without admin perms
 
 # # core/pbi_connector.py
 # # ─────────────────────────────────────────────────────────────────────────────
-# # Power BI REST API connector — no MSAL, uses a raw Bearer token
+# # Power BI REST API connector  no MSAL, uses a raw Bearer token
 # # Strategy (in order):
 # #   1. REST /tables endpoint  → always works, returns tables + columns + measures
 # #   2. REST /relationships    → dedicated endpoint (more reliable than DAX)
@@ -269,7 +269,7 @@
 # # def _get_schema_via_rest(token: str, dataset_id: str, workspace_id: Optional[str]) -> tuple[list, list, list]:
 # #     """
 # #     Use the Power BI REST /tables endpoint.
-# #     This is the most reliable method — works on all capacity types.
+# #     This is the most reliable method  works on all capacity types.
 # #     Returns (tables, measures, relationships).
 # #     """
 # #     tables, measures, relationships = [], [], []
@@ -439,7 +439,7 @@
 # #     """
 # #     Pull all available metadata for a dataset.
 # #     Tries three strategies in order:
-# #       1. REST /tables + /relationships  (most compatible — works without DAX exec perms)
+# #       1. REST /tables + /relationships  (most compatible  works without DAX exec perms)
 # #       2. DAX INFO() functions           (Premium/Fabric with XMLA)
 # #       3. DMV $SYSTEM queries            (last resort)
 # #     """
@@ -453,12 +453,12 @@
 
 # #     # ── Strategy 2: DAX INFO() ───────────────────────────────────────────────
 # #     if not tables and workspace_id:
-# #         print("[PBI] REST returned nothing — trying DAX INFO() functions...")
+# #         print("[PBI] REST returned nothing  trying DAX INFO() functions...")
 # #         tables, measures, relationships = _get_schema_via_dax_info(token, dataset_id, workspace_id)
 
 # #     # ── Strategy 3: DMV ──────────────────────────────────────────────────────
 # #     if not tables and workspace_id:
-# #         print("[PBI] DAX INFO() returned nothing — trying DMV fallback...")
+# #         print("[PBI] DAX INFO() returned nothing  trying DMV fallback...")
 # #         tables, measures, relationships = _get_schema_via_dmv(token, dataset_id, workspace_id)
 
 # #     # ── Supplementary calls (non-fatal) ─────────────────────────────────────
@@ -470,10 +470,10 @@
 # #     if not tables:
 # #         raise Exception(
 # #             "Could not extract schema via any method. Possible causes:\n"
-# #             "  • Token expired — get a fresh Bearer token from browser DevTools\n"
-# #             "  • Dataset has no published tables (push datasets, streaming datasets)\n"
-# #             "  • Insufficient permissions on this workspace\n"
-# #             "  • Dataset is in a Personal workspace (try a shared workspace)\n"
+# #             "   Token expired  get a fresh Bearer token from browser DevTools\n"
+# #             "   Dataset has no published tables (push datasets, streaming datasets)\n"
+# #             "   Insufficient permissions on this workspace\n"
+# #             "   Dataset is in a Personal workspace (try a shared workspace)\n"
 # #             "Open the report in Power BI, let it load fully, copy a fresh token, then retry."
 # #         )
 
@@ -496,7 +496,7 @@
 
 # # core/pbi_connector.py
 # # ─────────────────────────────────────────────────────────────────────────────
-# # Power BI REST API connector — no MSAL, uses a raw Bearer token
+# # Power BI REST API connector  no MSAL, uses a raw Bearer token
 # #
 # # Strategy order:
 # #   1. Admin Scanner API  → best: full schema, any dataset type (needs admin)

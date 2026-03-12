@@ -11,7 +11,7 @@ from typing import Optional
 from deepdiff import DeepDiff
 
 
-# ─── In-memory version store (prototype — lives for session lifetime) ────────
+# ─── In-memory version store (prototype  lives for session lifetime) ────────
 # Structure: { dataset_id: { "v1": metadata_dict, "v2": metadata_dict, ... } }
 _version_store: dict[str, dict] = {}
 _version_counter: dict[str, int] = {}
@@ -45,7 +45,7 @@ def get_latest_version(dataset_id: str) -> Optional[dict]:
 
 
 def metadata_hash(metadata: dict) -> str:
-    """SHA256 of metadata — quick check if anything changed."""
+    """SHA256 of metadata  quick check if anything changed."""
     canonical = json.dumps(metadata, sort_keys=True, default=str)
     return hashlib.sha256(canonical.encode()).hexdigest()
 
@@ -144,21 +144,21 @@ def format_diff_for_display(changes: dict) -> str:
     lines = [f"**{changes['change_count']} changes detected:**\n"]
 
     if changes["tables_added"]:
-        lines.append(f"✅ Tables Added: {', '.join(changes['tables_added'])}")
+        lines.append(f" Tables Added: {', '.join(changes['tables_added'])}")
     if changes["tables_removed"]:
-        lines.append(f"❌ Tables Removed: {', '.join(changes['tables_removed'])}")
+        lines.append(f" Tables Removed: {', '.join(changes['tables_removed'])}")
     if changes["tables_modified"]:
-        lines.append(f"✏️ Tables Modified: {', '.join(changes['tables_modified'])}")
+        lines.append(f"️ Tables Modified: {', '.join(changes['tables_modified'])}")
     if changes["measures_added"]:
-        lines.append(f"✅ Measures Added: {', '.join(changes['measures_added'])}")
+        lines.append(f" Measures Added: {', '.join(changes['measures_added'])}")
     if changes["measures_removed"]:
-        lines.append(f"❌ Measures Removed: {', '.join(changes['measures_removed'])}")
+        lines.append(f" Measures Removed: {', '.join(changes['measures_removed'])}")
     if changes["measures_modified"]:
-        lines.append(f"✏️ Measures Modified: {', '.join(changes['measures_modified'])}")
+        lines.append(f"️ Measures Modified: {', '.join(changes['measures_modified'])}")
     if changes["relationships_changed"]:
-        lines.append("🔗 Relationships changed")
+        lines.append(" Relationships changed")
 
     if changes["docs_to_regenerate"]:
-        lines.append(f"\n📄 Docs needing regeneration: {', '.join(changes['docs_to_regenerate']).upper()}")
+        lines.append(f"\n Docs needing regeneration: {', '.join(changes['docs_to_regenerate']).upper()}")
 
     return "\n".join(lines)

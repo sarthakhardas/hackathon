@@ -1,4 +1,4 @@
-# # app.py  —  AutoDocAI Streamlit Prototype
+# # app.py    AutoDocAI Streamlit Prototype
 # # ─────────────────────────────────────────────────────────────────────────────
 # # Run with: streamlit run app.py
 # # This calls the FastAPI backend at localhost:8000
@@ -15,7 +15,7 @@
 
 # st.set_page_config(
 #     page_title="AutoDocAI",
-#     page_icon="📄",
+#     page_icon="",
 #     layout="wide",
 #     initial_sidebar_state="expanded",
 # )
@@ -56,7 +56,7 @@
 #         r.raise_for_status()
 #         return r.json()
 #     except requests.exceptions.ConnectionError:
-#         st.error("❌ Cannot reach backend. Start it with: `python main.py`")
+#         st.error(" Cannot reach backend. Start it with: `python main.py`")
 #         return None
 #     except Exception as e:
 #         st.error(f"API error: {e}")
@@ -69,7 +69,7 @@
 #         r.raise_for_status()
 #         return r.json()
 #     except requests.exceptions.ConnectionError:
-#         st.error("❌ Cannot reach backend. Start it with: `python main.py`")
+#         st.error(" Cannot reach backend. Start it with: `python main.py`")
 #         return None
 #     except Exception as e:
 #         st.error(f"API error: {e}")
@@ -85,15 +85,15 @@
 
 #     page = st.radio(
 #         "Navigate",
-#         ["🔌 Connect", "📄 Generate Docs", "💬 Chat Q&A",
-#          "🔍 Change Detector", "📊 Audit Score", "📜 Version History"],
+#         [" Connect", " Generate Docs", " Chat Q&A",
+#          " Change Detector", " Audit Score", " Version History"],
 #         label_visibility="collapsed",
 #     )
 
 #     st.divider()
 
 #     if st.session_state.connected:
-#         st.success(f"✅ Connected")
+#         st.success(f" Connected")
 #         st.caption(f"**Dataset:** {st.session_state.dataset_name}")
 #         if st.session_state.docs:
 #             doc_count = len([k for k in st.session_state.docs
@@ -104,28 +104,28 @@
 #             grade = st.session_state.audit_score.get("grade", "?")
 #             st.caption(f"**Audit score:** {score}/100 ({grade})")
 #     else:
-#         st.warning("⚠️ Not connected")
+#         st.warning("️ Not connected")
 #         st.caption("Go to Connect tab first")
 
 #     st.divider()
-#     st.caption("AutoDocAI Prototype  •  iLink Digital")
+#     st.caption("AutoDocAI Prototype    iLink Digital")
 
 
 # # ─────────────────────────────────────────────────────────────────────────────
 # # PAGE: CONNECT
 # # ─────────────────────────────────────────────────────────────────────────────
 # if "Connect" in page:
-#     st.header("🔌 Connect to Power BI")
+#     st.header(" Connect to Power BI")
 #     st.caption("Provide your Power BI Bearer token and dataset details to pull metadata.")
 
-#     with st.expander("📖 How to get your Bearer token", expanded=False):
+#     with st.expander(" How to get your Bearer token", expanded=False):
 #         st.markdown("""
 # 1. Open [app.powerbi.com](https://app.powerbi.com) in Chrome
 # 2. Press **F12** → go to **Network** tab
 # 3. Click on any dataset or workspace in the UI
 # 4. In Network tab, find any request to `api.powerbi.com`
 # 5. Click the request → **Headers** → find `Authorization: Bearer <token>`
-# 6. Copy everything after `Bearer ` — that's your token
+# 6. Copy everything after `Bearer `  that's your token
 # 7. Token is valid for ~1 hour
 #         """)
 
@@ -146,7 +146,7 @@
 #         )
 
 #     if token:
-#         if st.button("🔍 Browse Workspaces & Datasets"):
+#         if st.button(" Browse Workspaces & Datasets"):
 #             with st.spinner("Fetching workspaces and datasets..."):
 #                 ws_data = api_get("/pbi/workspaces", params={"token": token})
 #                 if ws_data:
@@ -156,14 +156,14 @@
 #                         for ws in workspaces[:10]:
 #                             ws_id   = ws.get("id")
 #                             ws_name = ws.get("name")
-#                             st.markdown(f"**📁 {ws_name}**")
+#                             st.markdown(f"** {ws_name}**")
 #                             st.code(f"Workspace ID: {ws_id}", language=None)
 #                             ds_data = api_get("/pbi/datasets", params={"token": token, "workspace_id": ws_id})
 #                             if ds_data:
 #                                 datasets = ds_data.get("datasets", [])
 #                                 if datasets:
 #                                     for ds in datasets:
-#                                         st.markdown(f"&nbsp;&nbsp;↳ 📊 **{ds.get('name')}**")
+#                                         st.markdown(f"&nbsp;&nbsp;↳  **{ds.get('name')}**")
 #                                         st.code(f"Dataset ID: {ds.get('id')}", language=None)
 #                                 else:
 #                                     st.caption("  (no datasets in this workspace)")
@@ -172,7 +172,7 @@
 #                         ds_data = api_get("/pbi/datasets", params={"token": token})
 #                         if ds_data:
 #                             for ds in ds_data.get("datasets", []):
-#                                 st.markdown(f"📊 **{ds.get('name')}**")
+#                                 st.markdown(f" **{ds.get('name')}**")
 #                                 st.code(f"Dataset ID: {ds.get('id')}", language=None)
 
 #     st.divider()
@@ -185,7 +185,7 @@
 
 #     workspace_name = st.text_input("Workspace Name", value="My Workspace")
 
-#     if st.button("🔌 Connect & Pull Metadata", use_container_width=True):
+#     if st.button(" Connect & Pull Metadata", use_container_width=True):
 #         if not token or not dataset_id or not dataset_name:
 #             st.error("Token, Dataset ID, and Dataset Name are required.")
 #         else:
@@ -211,7 +211,7 @@
 #                     if k.startswith("_bytes_"):
 #                         del st.session_state[k]
 
-#                 st.success("✅ Connected successfully!")
+#                 st.success(" Connected successfully!")
 
 #                 col_a, col_b, col_c = st.columns(3)
 #                 col_a.metric("Tables", result["table_count"])
@@ -222,14 +222,14 @@
 #                 st.caption(f"Version: **{result['version']}**")
 
 #                 if result.get("has_previous_version"):
-#                     st.info("📌 Previous version detected — go to **Change Detector** to see what changed.")
+#                     st.info(" Previous version detected  go to **Change Detector** to see what changed.")
 
 
 # # ─────────────────────────────────────────────────────────────────────────────
 # # PAGE: GENERATE DOCS
 # # ─────────────────────────────────────────────────────────────────────────────
 # elif "Generate" in page:
-#     st.header("📄 Generate Documents")
+#     st.header(" Generate Documents")
 
 #     if not st.session_state.connected:
 #         st.warning("Connect to a dataset first.")
@@ -238,17 +238,17 @@
 #     st.caption(f"Dataset: **{st.session_state.dataset_name}**")
 
 #     DOC_LABELS = {
-#         "brd":       "📋 Business Requirements Document",
-#         "tdd":       "⚙️ Technical Design Document",
-#         "fdd":       "🗂️ Functional Design Document",
-#         "s2t":       "🔁 Source-to-Target Mapping",
-#         "qa_report": "✅ QA Validation Report",
+#         "brd":       " Business Requirements Document",
+#         "tdd":       "️ Technical Design Document",
+#         "fdd":       "️ Functional Design Document",
+#         "s2t":       " Source-to-Target Mapping",
+#         "qa_report": " QA Validation Report",
 #     }
 
 #     col1, col2 = st.columns([2, 1])
 
 #     with col1:
-#         if st.button("⚡ Generate ALL Documents", use_container_width=True):
+#         if st.button(" Generate ALL Documents", use_container_width=True):
 #             progress = st.progress(0, text="Starting generation...")
 #             with st.spinner("Generating all 5 documents + audit score..."):
 #                 progress.progress(10, text="Calling AI engine...")
@@ -262,7 +262,7 @@
 #                 for k in list(st.session_state.keys()):
 #                     if k.startswith("_bytes_"):
 #                         del st.session_state[k]
-#                 st.success(f"✅ Generated {len(docs_result['docs_generated'])} documents!")
+#                 st.success(f" Generated {len(docs_result['docs_generated'])} documents!")
 #                 st.metric("Audit Score", f"{docs_result['audit_score']}/100 ({docs_result['audit_grade']})")
 
 #     with col2:
@@ -292,7 +292,7 @@
 #                         bkey = f"_bytes_{doc_type}_{fmt}"
 #                         if bkey in st.session_state:
 #                             del st.session_state[bkey]
-#                     st.success(f"✅ {label} generated!")
+#                     st.success(f" {label} generated!")
 #                     st.rerun()
 #                 elif r:
 #                     st.error(f"Generation failed: {r.get('detail', 'Unknown error')}")
@@ -302,7 +302,7 @@
 #     # ── Display generated docs ────────────────────────────────────────────────
 #     if st.session_state.docs:
 #         st.divider()
-#         st.subheader("📂 Generated Documents")
+#         st.subheader(" Generated Documents")
 
 #         # Only string docs (skip audit_score dict and internal _ keys)
 #         doc_items = [
@@ -384,7 +384,7 @@
 #                                 key=f"dl_word_{doc_type}",
 #                             )
 #                         else:
-#                             if st.button(f"🔄 Retry Word export", key=f"retry_word_{doc_type}"):
+#                             if st.button(f" Retry Word export", key=f"retry_word_{doc_type}"):
 #                                 if word_cache_key in st.session_state:
 #                                     del st.session_state[word_cache_key]
 #                                 st.rerun()
@@ -400,7 +400,7 @@
 #                                 key=f"dl_pdf_{doc_type}",
 #                             )
 #                         else:
-#                             if st.button(f"🔄 Retry PDF export", key=f"retry_pdf_{doc_type}"):
+#                             if st.button(f" Retry PDF export", key=f"retry_pdf_{doc_type}"):
 #                                 if pdf_cache_key in st.session_state:
 #                                     del st.session_state[pdf_cache_key]
 #                                 st.rerun()
@@ -448,15 +448,15 @@
 # # PAGE: CHAT Q&A
 # # ─────────────────────────────────────────────────────────────────────────────
 # elif "Chat" in page:
-#     st.header("💬 Chat with Your Data Model")
+#     st.header(" Chat with Your Data Model")
 
 #     if not st.session_state.connected:
 #         st.warning("Connect to a dataset first.")
 #         st.stop()
 
-#     st.caption(f"Ask anything about **{st.session_state.dataset_name}** — powered by metadata context")
+#     st.caption(f"Ask anything about **{st.session_state.dataset_name}**  powered by metadata context")
 
-#     st.subheader("💡 Suggested questions")
+#     st.subheader(" Suggested questions")
 #     suggestions = [
 #         "What tables are in this model?",
 #         "What does the largest table contain?",
@@ -476,9 +476,9 @@
 #         st.subheader("Conversation")
 #         for msg in st.session_state.chat_history:
 #             if msg["role"] == "user":
-#                 st.markdown(f'<div class="chat-user">👤 **You:** {msg["content"]}</div>', unsafe_allow_html=True)
+#                 st.markdown(f'<div class="chat-user"> **You:** {msg["content"]}</div>', unsafe_allow_html=True)
 #             else:
-#                 st.markdown(f'<div class="chat-bot">🤖 **AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
+#                 st.markdown(f'<div class="chat-bot"> **AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
 
 #     question = st.text_input(
 #         "Ask a question",
@@ -517,14 +517,14 @@
 # # PAGE: CHANGE DETECTOR
 # # ─────────────────────────────────────────────────────────────────────────────
 # elif "Change" in page:
-#     st.header("🔍 Change Detector")
+#     st.header(" Change Detector")
 
 #     if not st.session_state.connected:
 #         st.warning("Connect to a dataset first.")
 #         st.stop()
 
 #     st.caption("Re-pull metadata from Power BI and compare against the saved version to detect changes.")
-#     st.info("💡 In production: this runs automatically via Git/DevOps webhooks on every deploy.")
+#     st.info(" In production: this runs automatically via Git/DevOps webhooks on every deploy.")
 
 #     token_for_diff = st.text_input(
 #         "Bearer Token (for re-pull)",
@@ -532,7 +532,7 @@
 #         value=st.session_state.token or "",
 #     )
 
-#     if st.button("🔄 Check for Changes", use_container_width=True):
+#     if st.button(" Check for Changes", use_container_width=True):
 #         if not token_for_diff:
 #             st.error("Provide your token to re-pull metadata.")
 #         else:
@@ -548,21 +548,21 @@
 #         diff = st.session_state.diff_result
 
 #         if not diff["has_changes"]:
-#             st.success("✅ No changes detected — all documents are up to date.")
+#             st.success(" No changes detected  all documents are up to date.")
 #         else:
-#             st.warning(f"⚠️ {diff['change_count']} changes detected!")
+#             st.warning(f"️ {diff['change_count']} changes detected!")
 #             st.subheader("What Changed")
 #             st.markdown(diff["display_summary"])
 
 #             if diff.get("narrative"):
-#                 st.subheader("📝 AI Change Narrative")
+#                 st.subheader(" AI Change Narrative")
 #                 st.markdown(diff["narrative"])
 
 #             if diff.get("docs_to_regenerate"):
-#                 st.subheader("📄 Documents Needing Regeneration")
+#                 st.subheader(" Documents Needing Regeneration")
 #                 st.write(", ".join([d.upper() for d in diff["docs_to_regenerate"]]))
 
-#                 if st.button("⚡ Regenerate Affected Documents"):
+#                 if st.button(" Regenerate Affected Documents"):
 #                     with st.spinner("Regenerating..."):
 #                         regen_result = api_post(
 #                             "/regenerate",
@@ -581,14 +581,14 @@
 #                                 bkey = f"_bytes_{dt}_{fmt}"
 #                                 if bkey in st.session_state:
 #                                     del st.session_state[bkey]
-#                         st.success(f"✅ Regenerated: {', '.join(regen_result['regenerated'])}")
+#                         st.success(f" Regenerated: {', '.join(regen_result['regenerated'])}")
 
 
 # # ─────────────────────────────────────────────────────────────────────────────
 # # PAGE: AUDIT SCORE
 # # ─────────────────────────────────────────────────────────────────────────────
 # elif "Audit" in page:
-#     st.header("📊 Audit-Readiness Score")
+#     st.header(" Audit-Readiness Score")
 
 #     if not st.session_state.connected:
 #         st.warning("Connect to a dataset first.")
@@ -632,24 +632,24 @@
 #             if cat_data.get("gaps"):
 #                 with st.expander(f"Gaps in {label}"):
 #                     for gap in cat_data["gaps"]:
-#                         st.caption(f"⚠️ {gap}")
+#                         st.caption(f"️ {gap}")
 
 #         col_r, col_rec = st.columns(2)
 #         with col_r:
-#             st.subheader("🚨 Top Risks")
+#             st.subheader(" Top Risks")
 #             for risk in audit.get("top_risks", []):
-#                 st.markdown(f"- 🔴 {risk}")
+#                 st.markdown(f"-  {risk}")
 #         with col_rec:
-#             st.subheader("✅ Recommendations")
+#             st.subheader(" Recommendations")
 #             for rec in audit.get("recommendations", []):
-#                 st.markdown(f"- 💡 {rec}")
+#                 st.markdown(f"-  {rec}")
 
 
 # # ─────────────────────────────────────────────────────────────────────────────
 # # PAGE: VERSION HISTORY
 # # ─────────────────────────────────────────────────────────────────────────────
 # elif "Version" in page:
-#     st.header("📜 Version History")
+#     st.header(" Version History")
 
 #     if not st.session_state.connected:
 #         st.warning("Connect to a dataset first.")
@@ -666,8 +666,8 @@
 
 #             for v in reversed(versions):
 #                 is_latest = v["version"] == versions[-1]["version"]
-#                 badge = "🟢 **LATEST**" if is_latest else "🔵"
-#                 with st.expander(f"{badge} {v['version']} — {v['timestamp'][:16].replace('T', ' ')}"):
+#                 badge = " **LATEST**" if is_latest else ""
+#                 with st.expander(f"{badge} {v['version']}  {v['timestamp'][:16].replace('T', ' ')}"):
 #                     col1, col2, col3 = st.columns(3)
 #                     col1.metric("Tables", v["table_count"])
 #                     col2.metric("Measures", v["measure_count"])
@@ -677,7 +677,7 @@
 
 
 
-# app.py  —  AutoDocAI Streamlit Prototype
+# app.py    AutoDocAI Streamlit Prototype
 # ─────────────────────────────────────────────────────────────────────────────
 # Run with: streamlit run app.py
 # This calls the FastAPI backend at localhost:8000
@@ -694,7 +694,7 @@ API = "http://localhost:8000"
 
 st.set_page_config(
     page_title="AutoDocAI",
-    page_icon="📄",
+    page_icon="",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -735,7 +735,7 @@ def api_post(endpoint: str, **kwargs):
         r.raise_for_status()
         return r.json()
     except requests.exceptions.ConnectionError:
-        st.error("❌ Cannot reach backend. Start it with: `python main.py`")
+        st.error("Cannot reach backend. Start it with: `python main.py`")
         return None
     except Exception as e:
         st.error(f"API error: {e}")
@@ -748,7 +748,7 @@ def api_get(endpoint: str, **kwargs):
         r.raise_for_status()
         return r.json()
     except requests.exceptions.ConnectionError:
-        st.error("❌ Cannot reach backend. Start it with: `python main.py`")
+        st.error("Cannot reach backend. Start it with: `python main.py`")
         return None
     except Exception as e:
         st.error(f"API error: {e}")
@@ -764,15 +764,15 @@ with st.sidebar:
 
     page = st.radio(
         "Navigate",
-        ["🔌 Connect", "📄 Generate Docs", "💬 Chat Q&A",
-         "🔍 Change Detector", "📊 Audit Score", "📜 Version History"],
+        ["Connect", "Generate Docs", "Chat Q&A",
+         "Change Detector", "Audit Score", "Version History"],
         label_visibility="collapsed",
     )
 
     st.divider()
 
     if st.session_state.connected:
-        st.success(f"✅ Connected")
+        st.success(f"Connected")
         st.caption(f"**Dataset:** {st.session_state.dataset_name}")
         if st.session_state.docs:
             doc_count = len([k for k in st.session_state.docs
@@ -783,28 +783,28 @@ with st.sidebar:
             grade = st.session_state.audit_score.get("grade", "?")
             st.caption(f"**Audit score:** {score}/100 ({grade})")
     else:
-        st.warning("⚠️ Not connected")
+        st.warning("Not connected")
         st.caption("Go to Connect tab first")
 
     st.divider()
-    st.caption("AutoDocAI Prototype  •  iLink Digital")
+    st.caption("AutoDocAI Prototype    iLink Digital")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PAGE: CONNECT
 # ─────────────────────────────────────────────────────────────────────────────
 if "Connect" in page:
-    st.header("🔌 Connect to Power BI")
+    st.header("Connect to Power BI")
     st.caption("Provide your Power BI Bearer token and dataset details to pull metadata.")
 
-    with st.expander("📖 How to get your Bearer token", expanded=False):
+    with st.expander(" How to get your Bearer token", expanded=False):
         st.markdown("""
 1. Open [app.powerbi.com](https://app.powerbi.com) in Chrome
 2. Press **F12** → go to **Network** tab
 3. Click on any dataset or workspace in the UI
 4. In Network tab, find any request to `api.powerbi.com`
 5. Click the request → **Headers** → find `Authorization: Bearer <token>`
-6. Copy everything after `Bearer ` — that's your token
+6. Copy everything after `Bearer `  that's your token
 7. Token is valid for ~1 hour
         """)
 
@@ -825,7 +825,7 @@ if "Connect" in page:
         )
 
     if token:
-        if st.button("🔍 Browse Workspaces & Datasets"):
+        if st.button("Browse Workspaces & Datasets"):
             with st.spinner("Fetching workspaces and datasets..."):
                 ws_data = api_get("/pbi/workspaces", params={"token": token})
                 if ws_data:
@@ -835,14 +835,14 @@ if "Connect" in page:
                         for ws in workspaces[:10]:
                             ws_id   = ws.get("id")
                             ws_name = ws.get("name")
-                            st.markdown(f"**📁 {ws_name}**")
+                            st.markdown(f"**{ws_name}**")
                             st.code(f"Workspace ID: {ws_id}", language=None)
                             ds_data = api_get("/pbi/datasets", params={"token": token, "workspace_id": ws_id})
                             if ds_data:
                                 datasets = ds_data.get("datasets", [])
                                 if datasets:
                                     for ds in datasets:
-                                        st.markdown(f"&nbsp;&nbsp;↳ 📊 **{ds.get('name')}**")
+                                        st.markdown(f"&nbsp;&nbsp;↳ **{ds.get('name')}**")
                                         st.code(f"Dataset ID: {ds.get('id')}", language=None)
                                 else:
                                     st.caption("  (no datasets in this workspace)")
@@ -851,7 +851,7 @@ if "Connect" in page:
                         ds_data = api_get("/pbi/datasets", params={"token": token})
                         if ds_data:
                             for ds in ds_data.get("datasets", []):
-                                st.markdown(f"📊 **{ds.get('name')}**")
+                                st.markdown(f"**{ds.get('name')}**")
                                 st.code(f"Dataset ID: {ds.get('id')}", language=None)
 
     st.divider()
@@ -864,7 +864,7 @@ if "Connect" in page:
 
     workspace_name = st.text_input("Workspace Name", value="My Workspace")
 
-    if st.button("🔌 Connect & Pull Metadata", use_container_width=True):
+    if st.button(" Connect & Pull Metadata", use_container_width=True):
         if not token or not dataset_id or not dataset_name:
             st.error("Token, Dataset ID, and Dataset Name are required.")
         else:
@@ -890,7 +890,7 @@ if "Connect" in page:
                     if k.startswith("_bytes_"):
                         del st.session_state[k]
 
-                st.success("✅ Connected successfully!")
+                st.success("Connected successfully!")
 
                 col_a, col_b, col_c = st.columns(3)
                 col_a.metric("Tables", result["table_count"])
@@ -901,14 +901,14 @@ if "Connect" in page:
                 st.caption(f"Version: **{result['version']}**")
 
                 if result.get("has_previous_version"):
-                    st.info("📌 Previous version detected — go to **Change Detector** to see what changed.")
+                    st.info("Previous version detected  go to **Change Detector** to see what changed.")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PAGE: GENERATE DOCS
 # ─────────────────────────────────────────────────────────────────────────────
 elif "Generate" in page:
-    st.header("📄 Generate Documents")
+    st.header("Generate Documents")
 
     if not st.session_state.connected:
         st.warning("Connect to a dataset first.")
@@ -917,11 +917,11 @@ elif "Generate" in page:
     st.caption(f"Dataset: **{st.session_state.dataset_name}**")
 
     DOC_TYPES = [
-        ("brd",       "📋 BRD",        "Business Requirements Document"),
-        ("tdd",       "⚙️ TDD",         "Technical Design Document"),
-        ("fdd",       "🗂️ FDD",         "Functional Design Document"),
-        ("s2t",       "🔁 S2T Map",     "Source-to-Target Mapping"),
-        ("qa_report", "✅ QA Report",   "QA Validation Report"),
+        ("brd",       "BRD",        "Business Requirements Document"),
+        ("tdd",       "TDD",         "Technical Design Document"),
+        ("fdd",       "FDD",         "Functional Design Document"),
+        ("s2t",       "S2T Map",     "Source-to-Target Mapping"),
+        ("qa_report", "QA Report",   "QA Validation Report"),
     ]
 
     DOC_LABELS = {k: f"{emoji} {label}" for k, emoji, label in DOC_TYPES}
@@ -932,7 +932,7 @@ elif "Generate" in page:
     ).strip() or "dataset"
 
     # ── Generate ALL ──────────────────────────────────────────────────────────
-    if st.button("⚡ Generate ALL 5 Documents", use_container_width=True, key="gen_all_btn"):
+    if st.button("Generate ALL 5 Documents", use_container_width=True, key="gen_all_btn"):
         progress = st.progress(0, text="Starting...")
         if not st.session_state.docs:
             st.session_state.docs = {}
@@ -953,7 +953,7 @@ elif "Generate" in page:
                     data = resp.json()
                     if data.get("success") and data.get("content"):
                         st.session_state.docs[doc_type] = data["content"]
-                        st.toast(f"✅ {full_label} done")
+                        st.toast(f"{full_label} done")
                     else:
                         st.error(f"{doc_type}: {data.get('detail','empty response')}")
                 else:
@@ -967,10 +967,10 @@ elif "Generate" in page:
     st.divider()
     st.caption("Or generate each document individually:")
 
-    # ── Individual generate buttons — each with unique key ────────────────────
+    # ── Individual generate buttons  each with unique key ────────────────────
     btn_cols = st.columns(5)
     for col, (doc_type, short_label, full_label) in zip(btn_cols, DOC_TYPES):
-        already = "✓ " if (st.session_state.docs or {}).get(doc_type) else ""
+        already = "Done " if (st.session_state.docs or {}).get(doc_type) else ""
         if col.button(f"{already}{short_label}", key=f"gen_btn_{doc_type}", use_container_width=True):
             with st.spinner(f"Generating {full_label}..."):
                 try:
@@ -984,14 +984,14 @@ elif "Generate" in page:
                         if data.get("success") and data.get("content"):
                             if not st.session_state.docs:
                                 st.session_state.docs = {}
-                            # Store ONLY this doc_type — never touch other keys
+                            # Store ONLY this doc_type  never touch other keys
                             st.session_state.docs[doc_type] = data["content"]
                             # Clear cached export bytes for this doc_type only
                             for fmt in ("word", "pdf"):
                                 bkey = f"_bytes_{doc_type}_{fmt}"
                                 if bkey in st.session_state:
                                     del st.session_state[bkey]
-                            st.success(f"✅ {full_label} generated! ({len(data['content']):,} chars)")
+                            st.success(f"{full_label} generated! ({len(data['content']):,} chars)")
                             st.rerun()
                         else:
                             st.error(f"Failed: {data.get('detail', 'empty response')}")
@@ -1012,7 +1012,7 @@ elif "Generate" in page:
         st.info("No documents generated yet. Click a button above.")
     else:
         st.divider()
-        st.subheader(f"📂 Generated Documents ({len(doc_items)}/5)")
+        st.subheader(f"Generated Documents ({len(doc_items)}/5)")
 
         tab_labels = [full_label for _, full_label, _ in doc_items]
         tabs = st.tabs(tab_labels)
@@ -1021,7 +1021,7 @@ elif "Generate" in page:
             with tab:
                 st.caption(f"**{full_label}** · {len(content):,} characters")
 
-                # Display content — unique key per doc_type
+                # Display content  unique key per doc_type
                 st.text_area(
                     "Content",
                     value=content,
@@ -1033,7 +1033,7 @@ elif "Generate" in page:
                 st.divider()
                 col_w, col_p = st.columns(2)
 
-                # ── Word download — fetch fresh for THIS doc_type ─────────────
+                # ── Word download  fetch fresh for THIS doc_type ─────────────
                 with col_w:
                     word_key = f"_bytes_{doc_type}_word"
                     if word_key not in st.session_state:
@@ -1049,19 +1049,19 @@ elif "Generate" in page:
 
                     if st.session_state.get(word_key):
                         st.download_button(
-                            label=f"⬇️ Download {doc_type.upper()} — Word",
+                            label=f"Download {doc_type.upper()}  Word",
                             data=st.session_state[word_key],
                             file_name=f"{doc_type}_{clean_ds}.docx",
                             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                             key=f"dl_word_{doc_type}",
                         )
                     else:
-                        if st.button("🔄 Retry Word", key=f"retry_word_{doc_type}"):
+                        if st.button("Retry Word", key=f"retry_word_{doc_type}"):
                             if word_key in st.session_state:
                                 del st.session_state[word_key]
                             st.rerun()
 
-                # ── PDF download — fetch fresh for THIS doc_type ──────────────
+                # ── PDF download  fetch fresh for THIS doc_type ──────────────
                 with col_p:
                     pdf_key = f"_bytes_{doc_type}_pdf"
                     if pdf_key not in st.session_state:
@@ -1077,14 +1077,14 @@ elif "Generate" in page:
 
                     if st.session_state.get(pdf_key):
                         st.download_button(
-                            label=f"⬇️ Download {doc_type.upper()} — PDF",
+                            label=f"Download {doc_type.upper()}  PDF",
                             data=st.session_state[pdf_key],
                             file_name=f"{doc_type}_{clean_ds}.pdf",
                             mime="application/pdf",
                             key=f"dl_pdf_{doc_type}",
                         )
                     else:
-                        if st.button("🔄 Retry PDF", key=f"retry_pdf_{doc_type}"):
+                        if st.button("Retry PDF", key=f"retry_pdf_{doc_type}"):
                             if pdf_key in st.session_state:
                                 del st.session_state[pdf_key]
                             st.rerun()
@@ -1099,7 +1099,7 @@ elif "Generate" in page:
                         f"{API}/export/{st.session_state.dataset_id}/all/zip",
                         params={"fmt": "word"}, timeout=120
                     ).content
-                    st.download_button("⬇️ All Docs — Word ZIP", data=zw,
+                    st.download_button("All Docs  Word ZIP", data=zw,
                                        file_name=f"AutoDocAI_{clean_ds}_word.zip",
                                        mime="application/zip", key="dl_zip_word")
                 except Exception as e:
@@ -1110,22 +1110,22 @@ elif "Generate" in page:
                         f"{API}/export/{st.session_state.dataset_id}/all/zip",
                         params={"fmt": "pdf"}, timeout=120
                     ).content
-                    st.download_button("⬇️ All Docs — PDF ZIP", data=zp,
+                    st.download_button("All Docs  PDF ZIP", data=zp,
                                        file_name=f"AutoDocAI_{clean_ds}_pdf.zip",
                                        mime="application/zip", key="dl_zip_pdf")
                 except Exception as e:
                     st.error(f"ZIP error: {e}")
 
 elif "Chat" in page:
-    st.header("💬 Chat with Your Data Model")
+    st.header("Chat with Your Data Model")
 
     if not st.session_state.connected:
         st.warning("Connect to a dataset first.")
         st.stop()
 
-    st.caption(f"Ask anything about **{st.session_state.dataset_name}** — powered by metadata context")
+    st.caption(f"Ask anything about **{st.session_state.dataset_name}**  powered by metadata context")
 
-    st.subheader("💡 Suggested questions")
+    st.subheader("Suggested questions")
     suggestions = [
         "What tables are in this model?",
         "What does the largest table contain?",
@@ -1145,9 +1145,9 @@ elif "Chat" in page:
         st.subheader("Conversation")
         for msg in st.session_state.chat_history:
             if msg["role"] == "user":
-                st.markdown(f'<div class="chat-user">👤 **You:** {msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="chat-user">**You:** {msg["content"]}</div>', unsafe_allow_html=True)
             else:
-                st.markdown(f'<div class="chat-bot">🤖 **AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
+                st.markdown(f'<div class="chat-bot">**AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
 
     question = st.text_input(
         "Ask a question",
@@ -1186,14 +1186,14 @@ elif "Chat" in page:
 # PAGE: CHANGE DETECTOR
 # ─────────────────────────────────────────────────────────────────────────────
 elif "Change" in page:
-    st.header("🔍 Change Detector")
+    st.header("Change Detector")
 
     if not st.session_state.connected:
         st.warning("Connect to a dataset first.")
         st.stop()
 
     st.caption("Re-pull metadata from Power BI and compare against the saved version to detect changes.")
-    st.info("💡 In production: this runs automatically via Git/DevOps webhooks on every deploy.")
+    st.info("In production: this runs automatically via Git/DevOps webhooks on every deploy.")
 
     token_for_diff = st.text_input(
         "Bearer Token (for re-pull)",
@@ -1201,7 +1201,7 @@ elif "Change" in page:
         value=st.session_state.token or "",
     )
 
-    if st.button("🔄 Check for Changes", use_container_width=True):
+    if st.button(" Check for Changes", use_container_width=True):
         if not token_for_diff:
             st.error("Provide your token to re-pull metadata.")
         else:
@@ -1217,21 +1217,21 @@ elif "Change" in page:
         diff = st.session_state.diff_result
 
         if not diff["has_changes"]:
-            st.success("✅ No changes detected — all documents are up to date.")
+            st.success("No changes detected  all documents are up to date.")
         else:
-            st.warning(f"⚠️ {diff['change_count']} changes detected!")
+            st.warning(f"{diff['change_count']} changes detected!")
             st.subheader("What Changed")
             st.markdown(diff["display_summary"])
 
             if diff.get("narrative"):
-                st.subheader("📝 AI Change Narrative")
+                st.subheader("AI Change Narrative")
                 st.markdown(diff["narrative"])
 
             if diff.get("docs_to_regenerate"):
-                st.subheader("📄 Documents Needing Regeneration")
+                st.subheader("Documents Needing Regeneration")
                 st.write(", ".join([d.upper() for d in diff["docs_to_regenerate"]]))
 
-                if st.button("⚡ Regenerate Affected Documents"):
+                if st.button(" Regenerate Affected Documents"):
                     with st.spinner("Regenerating..."):
                         regen_result = api_post(
                             "/regenerate",
@@ -1250,14 +1250,14 @@ elif "Change" in page:
                                 bkey = f"_bytes_{dt}_{fmt}"
                                 if bkey in st.session_state:
                                     del st.session_state[bkey]
-                        st.success(f"✅ Regenerated: {', '.join(regen_result['regenerated'])}")
+                        st.success(f" Regenerated: {', '.join(regen_result['regenerated'])}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PAGE: AUDIT SCORE
 # ─────────────────────────────────────────────────────────────────────────────
 elif "Audit" in page:
-    st.header("📊 Audit-Readiness Score")
+    st.header("Audit-Readiness Score")
 
     if not st.session_state.connected:
         st.warning("Connect to a dataset first.")
@@ -1301,24 +1301,24 @@ elif "Audit" in page:
             if cat_data.get("gaps"):
                 with st.expander(f"Gaps in {label}"):
                     for gap in cat_data["gaps"]:
-                        st.caption(f"⚠️ {gap}")
+                        st.caption(f"{gap}")
 
         col_r, col_rec = st.columns(2)
         with col_r:
-            st.subheader("🚨 Top Risks")
+            st.subheader("Top Risks")
             for risk in audit.get("top_risks", []):
-                st.markdown(f"- 🔴 {risk}")
+                st.markdown(f"- {risk}")
         with col_rec:
-            st.subheader("✅ Recommendations")
+            st.subheader("Recommendations")
             for rec in audit.get("recommendations", []):
-                st.markdown(f"- 💡 {rec}")
+                st.markdown(f"- {rec}")
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PAGE: VERSION HISTORY
 # ─────────────────────────────────────────────────────────────────────────────
 elif "Version" in page:
-    st.header("📜 Version History")
+    st.header("Version History")
 
     if not st.session_state.connected:
         st.warning("Connect to a dataset first.")
@@ -1335,8 +1335,8 @@ elif "Version" in page:
 
             for v in reversed(versions):
                 is_latest = v["version"] == versions[-1]["version"]
-                badge = "🟢 **LATEST**" if is_latest else "🔵"
-                with st.expander(f"{badge} {v['version']} — {v['timestamp'][:16].replace('T', ' ')}"):
+                badge = "LATEST" if is_latest else ""
+                with st.expander(f"{badge} {v['version']}  {v['timestamp'][:16].replace('T', ' ')}"):
                     col1, col2, col3 = st.columns(3)
                     col1.metric("Tables", v["table_count"])
                     col2.metric("Measures", v["measure_count"])

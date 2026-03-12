@@ -11,9 +11,9 @@ def brd_prompt(metadata: dict) -> tuple[str, str]:
     system = f"""You are a senior business analyst. Write a BUSINESS REQUIREMENTS DOCUMENT (BRD).
 
 This is NOT a technical document. Write entirely in business language.
-Audience: Executives, Project Managers, Business Stakeholders — no technical background assumed.
+Audience: Executives, Project Managers, Business Stakeholders  no technical background assumed.
 
-OUTPUT FORMAT — use exactly this structure, plain text, no markdown symbols:
+OUTPUT FORMAT  use exactly this structure, plain text, no markdown symbols:
 
 BUSINESS REQUIREMENTS DOCUMENT
 Project: {ds}
@@ -43,21 +43,21 @@ Out of Scope:
 ========================================
 4. KEY BUSINESS ENTITIES
 ========================================
-[Describe each table in plain business language — what it represents, not its columns]
+[Describe each table in plain business language  what it represents, not its columns]
 
 ========================================
 5. BUSINESS RULES AND SUCCESS METRICS
 ========================================
 Business Rules:
-[Rules that govern the data — e.g. a Sale must have a Customer]
+[Rules that govern the data  e.g. a Sale must have a Customer]
 
 Success Metrics / KPIs:
-[Business KPIs this model supports — derive from measure names and table structure]
+[Business KPIs this model supports  derive from measure names and table structure]
 
 ========================================
 6. STAKEHOLDERS AND USER GROUPS
 ========================================
-[Who owns, who uses, who benefits — with their roles]
+[Who owns, who uses, who benefits  with their roles]
 
 ========================================
 7. ASSUMPTIONS, RISKS AND CONSTRAINTS
@@ -93,7 +93,7 @@ MEASURES ({metadata.get('measure_count', 0)} total):
 RELATIONSHIPS ({metadata.get('relationship_count', 0)} total):
 {_format_relationships(metadata.get('relationships', []))}
 
-Write the full BRD now. Be thorough — minimum 600 words."""
+Write the full BRD now. Be thorough  minimum 600 words."""
     return system, user
 
 
@@ -109,9 +109,9 @@ def tdd_prompt(metadata: dict) -> tuple[str, str]:
     system = f"""You are a senior data engineer. Write a TECHNICAL DESIGN DOCUMENT (TDD).
 
 This is a TECHNICAL document. Be precise, detailed, and implementation-focused.
-Audience: Data Engineers, BI Developers, DBAs — deep technical expertise assumed.
+Audience: Data Engineers, BI Developers, DBAs  deep technical expertise assumed.
 
-OUTPUT FORMAT — use exactly this structure, plain text, no markdown symbols:
+OUTPUT FORMAT  use exactly this structure, plain text, no markdown symbols:
 
 TECHNICAL DESIGN DOCUMENT
 Dataset: {ds}
@@ -127,7 +127,7 @@ Author: AutoDocAI
  refresh strategy, deployment environment, capacity/licensing tier]
 
 ========================================
-2. DATA MODEL SCHEMA — TABLE CATALOGUE
+2. DATA MODEL SCHEMA  TABLE CATALOGUE
 ========================================
 [For EACH table, provide:]
   TABLE NAME: [name]
@@ -149,7 +149,7 @@ Author: AutoDocAI
   Purpose: [why this relationship exists]
 
 ========================================
-4. DAX MEASURES — TECHNICAL SPECIFICATION
+4. DAX MEASURES  TECHNICAL SPECIFICATION
 ========================================
 [For EACH measure:]
   MEASURE: [Name]
@@ -183,7 +183,7 @@ REVISION HISTORY
 v1.0 | Initial draft | AutoDocAI
 ========================================
 
-Be extremely detailed on the schema section — list every column with its data type."""
+Be extremely detailed on the schema section  list every column with its data type."""
 
     user = f"""Generate the complete TDD for this Power BI semantic model:
 
@@ -199,7 +199,7 @@ ALL DAX MEASURES:
 ALL RELATIONSHIPS:
 {_format_relationships(metadata.get('relationships', []))}
 
-Write the complete TDD. Be exhaustive on schema details — every column, every measure, every relationship."""
+Write the complete TDD. Be exhaustive on schema details  every column, every measure, every relationship."""
     return system, user
 
 
@@ -214,10 +214,10 @@ def fdd_prompt(metadata: dict) -> tuple[str, str]:
 
     system = f"""You are a senior business analyst bridging business and IT. Write a FUNCTIONAL DESIGN DOCUMENT (FDD).
 
-This is a FUNCTIONAL document — it describes WHAT the system does, not HOW it does it technically.
+This is a FUNCTIONAL document  it describes WHAT the system does, not HOW it does it technically.
 Audience: Business Analysts, QA Engineers, Functional Consultants, Product Owners.
 
-OUTPUT FORMAT — use exactly this structure, plain text, no markdown symbols:
+OUTPUT FORMAT  use exactly this structure, plain text, no markdown symbols:
 
 FUNCTIONAL DESIGN DOCUMENT
 Dataset: {ds}
@@ -237,7 +237,7 @@ Status: Draft for Review
 [For each logical data domain (Sales, Customer, Product, etc.):]
   Domain: [Name]
   Source System: [infer from table/column names]
-  Refresh Frequency: [Daily / Weekly / Real-time — infer from context]
+  Refresh Frequency: [Daily / Weekly / Real-time  infer from context]
   Data Owner: [Business team responsible]
   Key Input Fields: [most important columns in plain language]
 
@@ -252,10 +252,10 @@ Status: Draft for Review
   Output: [resulting field/metric]
   Example: [concrete example with sample values]
 
-[Repeat for each significant transformation — derive from measures and column names]
+[Repeat for each significant transformation  derive from measures and column names]
 
 ========================================
-4. CALCULATED METRICS — FUNCTIONAL DESCRIPTION
+4. CALCULATED METRICS  FUNCTIONAL DESCRIPTION
 ========================================
 [For EACH measure, describe in plain business language:]
   METRIC: [Measure Name]
@@ -268,7 +268,7 @@ Status: Draft for Review
 5. FUNCTIONAL USE CASES
 ========================================
 [Describe specific analytical scenarios this model enables:]
-  USE CASE: UC-001 — [Name]
+  USE CASE: UC-001  [Name]
   User: [who performs this]
   Goal: [what they want to achieve]
   Steps: [how they interact with the data]
@@ -329,10 +329,10 @@ def s2t_prompt(metadata: dict) -> tuple[str, str]:
 
     system = f"""You are a data integration specialist. Write a SOURCE-TO-TARGET MAPPING DOCUMENT (S2T).
 
-This is a DATA MAPPING document — the primary output is a detailed column-level mapping table.
+This is a DATA MAPPING document  the primary output is a detailed column-level mapping table.
 Audience: ETL Developers, Data Integration Engineers, Data Warehouse Architects.
 
-OUTPUT FORMAT — use exactly this structure:
+OUTPUT FORMAT  use exactly this structure:
 
 SOURCE-TO-TARGET MAPPING DOCUMENT
 Dataset: {ds}
@@ -363,7 +363,7 @@ Mapping Type: Power BI Semantic Model
 ========================================
 4. COLUMN-LEVEL MAPPING TABLE
 ========================================
-[THIS IS THE MAIN SECTION — be exhaustive, map EVERY column]
+[THIS IS THE MAIN SECTION  be exhaustive, map EVERY column]
 
 Use this exact pipe-delimited format:
 
@@ -432,17 +432,17 @@ def qa_report_prompt(metadata: dict, validation_results: dict | None = None) -> 
 
     system = f"""You are a QA lead and data quality engineer. Write a DATA QUALITY AND VALIDATION REPORT.
 
-This is a QA ASSESSMENT document — it identifies data quality issues, risks, and recommendations.
+This is a QA ASSESSMENT document  it identifies data quality issues, risks, and recommendations.
 Audience: QA Engineers, Data Governance Teams, Data Stewards.
 
-OUTPUT FORMAT — use exactly this structure:
+OUTPUT FORMAT  use exactly this structure:
 
 DATA QUALITY AND VALIDATION REPORT
 Dataset: {ds}
 Workspace: {ws}
 Assessment Date: [Today]
 Report Version: 1.0
-Overall Rating: [PASS / CONDITIONAL PASS / FAIL — determine from findings]
+Overall Rating: [PASS / CONDITIONAL PASS / FAIL  determine from findings]
 
 ========================================
 EXECUTIVE FINDINGS SUMMARY
@@ -460,8 +460,8 @@ Recommendations: [count]
 1.1 Table Coverage
   Total Tables: {metadata.get('table_count', 0)}
   Tables with Descriptions: [assess from metadata]
-  Tables without Descriptions: [list them — FINDING]
-  Hidden Tables: [list any — note if appropriate]
+  Tables without Descriptions: [list them  FINDING]
+  Hidden Tables: [list any  note if appropriate]
 
 1.2 Column Coverage
   [For each table, assess:]
@@ -470,7 +470,7 @@ Recommendations: [count]
 1.3 Measure Coverage
   Total Measures: {metadata.get('measure_count', 0)}
   Measures with Descriptions: [assess]
-  Measures without Descriptions: [list — FINDING if any]
+  Measures without Descriptions: [list  FINDING if any]
 
 ========================================
 2. NAMING CONVENTION COMPLIANCE
@@ -503,7 +503,7 @@ Recommendations: [count]
   Status: [OK / WARNING / CRITICAL]
 
 Overall Relationship Health: [assessment]
-Missing Relationships: [identify tables with no relationships — potential isolation issue]
+Missing Relationships: [identify tables with no relationships  potential isolation issue]
 
 ========================================
 4. DAX MEASURE QUALITY REVIEW
@@ -514,7 +514,7 @@ Missing Relationships: [identify tables with no relationships — potential isol
   Uses CALCULATE: [Y/N]
   Uses iterators (SUMX, etc.): [Y/N]
   Performance Risk: [Low / Medium / High]
-  Logic Issue Detected: [Y/N — describe any suspicious patterns]
+  Logic Issue Detected: [Y/N  describe any suspicious patterns]
   Recommendation: [specific improvement if needed]
 
 ========================================
@@ -550,15 +550,15 @@ Missing Relationships: [identify tables with no relationships — potential isol
   -------- | -------- | ----------- | ------ | ------------------
 
 ========================================
-7. RECOMMENDATIONS — PRIORITISED ACTION LIST
+7. RECOMMENDATIONS  PRIORITISED ACTION LIST
 ========================================
-Priority 1 — Critical (Fix Before Production):
+Priority 1  Critical (Fix Before Production):
 [numbered list]
 
-Priority 2 — Important (Fix in Next Sprint):
+Priority 2  Important (Fix in Next Sprint):
 [numbered list]
 
-Priority 3 — Nice to Have (Technical Debt):
+Priority 3  Nice to Have (Technical Debt):
 [numbered list]
 
 ========================================
@@ -632,7 +632,7 @@ Score the documentation now. Return JSON only."""
 
 
 def chat_prompt(metadata: dict, conversation_history: list[dict], user_question: str) -> tuple[str, str]:
-    system = f"""You are AutoDocAI Assistant — an expert on this specific Power BI project.
+    system = f"""You are AutoDocAI Assistant  an expert on this specific Power BI project.
 You have complete knowledge of the data model below. Answer questions accurately and concisely.
 If asked about something not in the metadata, say so clearly.
 

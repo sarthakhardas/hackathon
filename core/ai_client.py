@@ -1,6 +1,6 @@
 # # core/ai_client.py
 # # ─────────────────────────────────────────────────────────────────────────────
-# # Azure OpenAI client — handles all GPT-4o calls for document generation,
+# # Azure OpenAI client  handles all GPT-4o calls for document generation,
 # # chat Q&A, audit scoring, and change narratives
 # # ─────────────────────────────────────────────────────────────────────────────
 
@@ -112,7 +112,7 @@
 
 # def chat_with_metadata(metadata: dict, conversation_history: list[dict], question: str) -> str:
 #     """
-#     RAG-style Q&A — metadata is injected into system prompt as context.
+#     RAG-style Q&A  metadata is injected into system prompt as context.
 #     For prototype: context-window approach (no vector DB needed).
 #     conversation_history = [{"role": "user"/"assistant", "content": "..."}]
 #     """
@@ -148,7 +148,7 @@
 
 # core/ai_client.py
 # ─────────────────────────────────────────────────────────────────────────────
-# AutoDocAI  —  Azure OpenAI client
+# AutoDocAI    Azure OpenAI client
 # Each generate_xxx function calls its OWN prompt function.
 # This is the root cause of the "all docs show BRD content" bug:
 # if they all called brd_prompt(), they'd all return BRD content.
@@ -214,7 +214,7 @@ def _call_azure(system: str, user: str, max_tokens: int = 4000) -> str:
 
 # ─── Individual document generators ─────────────────────────────────────────
 # CRITICAL: each function calls its OWN unique prompt function.
-# DO NOT swap these — that is what causes identical content across all docs.
+# DO NOT swap these  that is what causes identical content across all docs.
 
 def generate_brd(metadata: dict) -> str:
     """Generate Business Requirements Document."""

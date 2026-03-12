@@ -2,7 +2,7 @@
 # # ─────────────────────────────────────────────────────────────────────────────
 # # In-memory session storage for prototype.
 # # Stores: metadata, generated docs, chat history, version history, audit scores
-# # Everything lives in RAM — resets on server restart (fine for prototype)
+# # Everything lives in RAM  resets on server restart (fine for prototype)
 # # ─────────────────────────────────────────────────────────────────────────────
 
 # from typing import Optional
@@ -144,7 +144,7 @@
 # Stores metadata, generated docs, audit scores, chat history, versions.
 #
 # CRITICAL FIX: docs are stored as a flat dict {doc_type: content_string}.
-# Each doc_type key is independent — writing TDD does NOT overwrite BRD.
+# Each doc_type key is independent  writing TDD does NOT overwrite BRD.
 # ─────────────────────────────────────────────────────────────────────────────
 
 import copy
@@ -186,7 +186,7 @@ def get_metadata(dataset_id: str) -> Optional[dict]:
 
 
 def get_previous_metadata(dataset_id: str) -> Optional[dict]:
-    """Returns stored metadata BEFORE overwriting — call before save_metadata."""
+    """Returns stored metadata BEFORE overwriting  call before save_metadata."""
     return _metadata_store.get(dataset_id)
 
 
@@ -214,7 +214,7 @@ def save_docs(dataset_id: str, docs: dict) -> None:
 
 
 def save_single_doc(dataset_id: str, doc_type: str, content: str) -> None:
-    """Save a single document type — never touches other doc types."""
+    """Save a single document type  never touches other doc types."""
     if not content:
         return
     if dataset_id not in _docs_store:
@@ -227,7 +227,7 @@ def get_docs(dataset_id: str) -> Optional[dict]:
     docs = _docs_store.get(dataset_id)
     if docs is None:
         return None
-    return dict(docs)  # shallow copy — prevents callers from mutating store
+    return dict(docs)  # shallow copy  prevents callers from mutating store
 
 
 def get_single_doc(dataset_id: str, doc_type: str) -> Optional[str]:
@@ -292,7 +292,7 @@ def get_versions(dataset_id: str) -> list[dict]:
 # ─── Debug / Diagnostics ──────────────────────────────────────────────────────
 
 def session_summary() -> dict:
-    """Return a summary of what's in the session store — for debugging."""
+    """Return a summary of what's in the session store  for debugging."""
     summary = {
         "active_dataset_id": _active_dataset_id,
         "datasets": {}
