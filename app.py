@@ -83,7 +83,6 @@
 
 #     st.divider()
 
-#     # Navigation
 #     page = st.radio(
 #         "Navigate",
 #         ["🔌 Connect", "📄 Generate Docs", "💬 Chat Q&A",
@@ -93,12 +92,12 @@
 
 #     st.divider()
 
-#     # Session status
 #     if st.session_state.connected:
 #         st.success(f"✅ Connected")
 #         st.caption(f"**Dataset:** {st.session_state.dataset_name}")
 #         if st.session_state.docs:
-#             doc_count = len([k for k in st.session_state.docs if not k.startswith("_") and k != "audit_score"])
+#             doc_count = len([k for k in st.session_state.docs
+#                              if not k.startswith("_") and k != "audit_score"])
 #             st.caption(f"**Docs generated:** {doc_count}")
 #         if st.session_state.audit_score:
 #             score = st.session_state.audit_score.get("overall_score", 0)
@@ -148,16 +147,33 @@
 
 #     if token:
 #         if st.button("🔍 Browse Workspaces & Datasets"):
-#             with st.spinner("Fetching workspaces..."):
+#             with st.spinner("Fetching workspaces and datasets..."):
 #                 ws_data = api_get("/pbi/workspaces", params={"token": token})
 #                 if ws_data:
 #                     workspaces = ws_data.get("workspaces", [])
 #                     if workspaces:
 #                         st.success(f"Found {len(workspaces)} workspaces")
 #                         for ws in workspaces[:10]:
-#                             st.caption(f"• **{ws.get('name')}** — ID: `{ws.get('id')}`")
+#                             ws_id   = ws.get("id")
+#                             ws_name = ws.get("name")
+#                             st.markdown(f"**📁 {ws_name}**")
+#                             st.code(f"Workspace ID: {ws_id}", language=None)
+#                             ds_data = api_get("/pbi/datasets", params={"token": token, "workspace_id": ws_id})
+#                             if ds_data:
+#                                 datasets = ds_data.get("datasets", [])
+#                                 if datasets:
+#                                     for ds in datasets:
+#                                         st.markdown(f"&nbsp;&nbsp;↳ 📊 **{ds.get('name')}**")
+#                                         st.code(f"Dataset ID: {ds.get('id')}", language=None)
+#                                 else:
+#                                     st.caption("  (no datasets in this workspace)")
 #                     else:
-#                         st.info("No group workspaces found. You may only have 'My Workspace'.")
+#                         st.info("No group workspaces found. Checking My Workspace...")
+#                         ds_data = api_get("/pbi/datasets", params={"token": token})
+#                         if ds_data:
+#                             for ds in ds_data.get("datasets", []):
+#                                 st.markdown(f"📊 **{ds.get('name')}**")
+#                                 st.code(f"Dataset ID: {ds.get('id')}", language=None)
 
 #     st.divider()
 
@@ -190,6 +206,10 @@
 #                 st.session_state.dataset_id = dataset_id
 #                 st.session_state.dataset_name = dataset_name
 #                 st.session_state.token = token
+#                 # Clear any stale cached export bytes from a previous session
+#                 for k in list(st.session_state.keys()):
+#                     if k.startswith("_bytes_"):
+#                         del st.session_state[k]
 
 #                 st.success("✅ Connected successfully!")
 
@@ -217,12 +237,19 @@
 
 #     st.caption(f"Dataset: **{st.session_state.dataset_name}**")
 
+#     DOC_LABELS = {
+#         "brd":       "📋 Business Requirements Document",
+#         "tdd":       "⚙️ Technical Design Document",
+#         "fdd":       "🗂️ Functional Design Document",
+#         "s2t":       "🔁 Source-to-Target Mapping",
+#         "qa_report": "✅ QA Validation Report",
+#     }
+
 #     col1, col2 = st.columns([2, 1])
+
 #     with col1:
 #         if st.button("⚡ Generate ALL Documents", use_container_width=True):
 #             progress = st.progress(0, text="Starting generation...")
-#             docs_result = None
-
 #             with st.spinner("Generating all 5 documents + audit score..."):
 #                 progress.progress(10, text="Calling AI engine...")
 #                 docs_result = api_get("/generate/all", params={"dataset_id": st.session_state.dataset_id})
@@ -231,82 +258,190 @@
 #             if docs_result and docs_result.get("success"):
 #                 st.session_state.docs = docs_result["docs"]
 #                 st.session_state.audit_score = docs_result.get("audit")
+#                 # Clear stale cached export bytes so new ones are fetched for each doc
+#                 for k in list(st.session_state.keys()):
+#                     if k.startswith("_bytes_"):
+#                         del st.session_state[k]
 #                 st.success(f"✅ Generated {len(docs_result['docs_generated'])} documents!")
 #                 st.metric("Audit Score", f"{docs_result['audit_score']}/100 ({docs_result['audit_grade']})")
 
 #     with col2:
 #         st.caption("Or generate individually:")
-#         for doc_type, label in [("brd", "BRD"), ("tdd", "TDD"), ("fdd", "FDD"), ("s2t", "S2T Map"), ("qa_report", "QA Report")]:
+#         for doc_type, label in [
+#             ("brd", "BRD"), ("tdd", "TDD"), ("fdd", "FDD"),
+#             ("s2t", "S2T Map"), ("qa_report", "QA Report")
+#         ]:
 #             if st.button(f"Generate {label}"):
 #                 with st.spinner(f"Generating {label}..."):
-#                     r = api_post(f"/generate/{doc_type}", params={"dataset_id": st.session_state.dataset_id})
+#                     try:
+#                         r = requests.post(
+#                             f"{API}/generate/{doc_type}",
+#                             params={"dataset_id": st.session_state.dataset_id},
+#                             timeout=120
+#                         ).json()
+#                     except Exception as e:
+#                         st.error(f"API Error: {str(e)}")
+#                         r = None
+
 #                 if r and r.get("success"):
 #                     if not st.session_state.docs:
 #                         st.session_state.docs = {}
-#                     st.session_state.docs[doc_type] = r["content"]
+#                     st.session_state.docs[doc_type] = r.get("content", "")
+#                     # Clear cached bytes for this specific doc type
+#                     for fmt in ("word", "pdf"):
+#                         bkey = f"_bytes_{doc_type}_{fmt}"
+#                         if bkey in st.session_state:
+#                             del st.session_state[bkey]
 #                     st.success(f"✅ {label} generated!")
+#                     st.rerun()
+#                 elif r:
+#                     st.error(f"Generation failed: {r.get('detail', 'Unknown error')}")
+#                 else:
+#                     st.error(f"Failed to generate {label}")
 
-#     # Display generated docs
+#     # ── Display generated docs ────────────────────────────────────────────────
 #     if st.session_state.docs:
 #         st.divider()
 #         st.subheader("📂 Generated Documents")
 
-#         DOC_LABELS = {
-#             "brd": "📋 Business Requirements Document",
-#             "tdd": "⚙️ Technical Design Document",
-#             "fdd": "🗂️ Functional Design Document",
-#             "s2t": "🔁 Source-to-Target Mapping",
-#             "qa_report": "✅ QA Validation Report",
-#         }
+#         # Only string docs (skip audit_score dict and internal _ keys)
+#         doc_items = [
+#             (k, v) for k, v in st.session_state.docs.items()
+#             if not k.startswith("_")
+#             and k != "audit_score"
+#             and isinstance(v, str)
+#             and v
+#         ]
 
-#         tabs = st.tabs([DOC_LABELS.get(k, k) for k in st.session_state.docs.keys()
-#                         if not k.startswith("_") and k != "audit_score" and isinstance(st.session_state.docs[k], str)])
+#         if not doc_items:
+#             st.warning("No text documents found. Try generating again.")
+#         else:
+#             tab_labels = [DOC_LABELS.get(k, k.upper()) for k, _ in doc_items]
+#             tabs = st.tabs(tab_labels)
 
-#         doc_items = [(k, v) for k, v in st.session_state.docs.items()
-#                      if not k.startswith("_") and k != "audit_score" and isinstance(v, str)]
+#             clean_ds = "".join(
+#                 c for c in (st.session_state.dataset_name or "dataset")
+#                 if c.isalnum() or c in " _-"
+#             ).strip() or "dataset"
 
-#         for tab, (doc_type, content) in zip(tabs, doc_items):
-#             with tab:
-#                 st.text_area("", value=content, height=400, key=f"doc_{doc_type}", label_visibility="collapsed")
-
-#                 col_w, col_p, col_z = st.columns(3)
-#                 with col_w:
-#                     word_bytes = requests.get(
-#                         f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
-#                         params={"fmt": "word"}
-#                     ).content
-#                     st.download_button(
-#                         f"⬇️ Download Word",
-#                         data=word_bytes,
-#                         file_name=f"{doc_type}_{st.session_state.dataset_name}.docx",
-#                         mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-#                         key=f"word_{doc_type}",
+#             for tab, (doc_type, content) in zip(tabs, doc_items):
+#                 with tab:
+#                     # Show content preview
+#                     st.text_area(
+#                         "",
+#                         value=content,
+#                         height=400,
+#                         key=f"doc_content_{doc_type}",
+#                         label_visibility="collapsed"
 #                     )
-#                 with col_p:
-#                     pdf_bytes = requests.get(
-#                         f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
-#                         params={"fmt": "pdf"}
-#                     ).content
-#                     st.download_button(
-#                         f"⬇️ Download PDF",
-#                         data=pdf_bytes,
-#                         file_name=f"{doc_type}_{st.session_state.dataset_name}.pdf",
-#                         mime="application/pdf",
-#                         key=f"pdf_{doc_type}",
-#                     )
+#                     st.caption(f"Length: {len(content):,} characters")
 
+#                     # ── Pre-fetch and cache export bytes per doc_type ─────────
+#                     # Bytes are cached in session_state under unique keys.
+#                     # This prevents Streamlit from re-fetching on every render
+#                     # and guarantees each doc_type gets its own file bytes.
+#                     word_cache_key = f"_bytes_{doc_type}_word"
+#                     pdf_cache_key  = f"_bytes_{doc_type}_pdf"
+
+#                     if word_cache_key not in st.session_state:
+#                         try:
+#                             resp = requests.get(
+#                                 f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
+#                                 params={"fmt": "word"},
+#                                 timeout=60
+#                             )
+#                             st.session_state[word_cache_key] = resp.content if resp.ok else None
+#                             if not resp.ok:
+#                                 st.warning(f"Word export error ({resp.status_code}): {resp.text[:200]}")
+#                         except Exception as e:
+#                             st.session_state[word_cache_key] = None
+#                             st.warning(f"Word export fetch failed: {e}")
+
+#                     if pdf_cache_key not in st.session_state:
+#                         try:
+#                             resp = requests.get(
+#                                 f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
+#                                 params={"fmt": "pdf"},
+#                                 timeout=60
+#                             )
+#                             st.session_state[pdf_cache_key] = resp.content if resp.ok else None
+#                             if not resp.ok:
+#                                 st.warning(f"PDF export error ({resp.status_code}): {resp.text[:200]}")
+#                         except Exception as e:
+#                             st.session_state[pdf_cache_key] = None
+#                             st.warning(f"PDF export fetch failed: {e}")
+
+#                     col_w, col_p = st.columns(2)
+
+#                     with col_w:
+#                         word_bytes = st.session_state.get(word_cache_key)
+#                         if word_bytes:
+#                             st.download_button(
+#                                 label="⬇️ Download Word",
+#                                 data=word_bytes,
+#                                 file_name=f"{doc_type}_{clean_ds}.docx",
+#                                 mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+#                                 key=f"dl_word_{doc_type}",
+#                             )
+#                         else:
+#                             if st.button(f"🔄 Retry Word export", key=f"retry_word_{doc_type}"):
+#                                 if word_cache_key in st.session_state:
+#                                     del st.session_state[word_cache_key]
+#                                 st.rerun()
+
+#                     with col_p:
+#                         pdf_bytes = st.session_state.get(pdf_cache_key)
+#                         if pdf_bytes:
+#                             st.download_button(
+#                                 label="⬇️ Download PDF",
+#                                 data=pdf_bytes,
+#                                 file_name=f"{doc_type}_{clean_ds}.pdf",
+#                                 mime="application/pdf",
+#                                 key=f"dl_pdf_{doc_type}",
+#                             )
+#                         else:
+#                             if st.button(f"🔄 Retry PDF export", key=f"retry_pdf_{doc_type}"):
+#                                 if pdf_cache_key in st.session_state:
+#                                     del st.session_state[pdf_cache_key]
+#                                 st.rerun()
+
+#         # ── Bulk ZIP downloads ────────────────────────────────────────────────
 #         st.divider()
-#         col_zip1, col_zip2 = st.columns(2)
-#         with col_zip1:
-#             zip_bytes = requests.get(f"{API}/export/{st.session_state.dataset_id}/all/zip", params={"fmt": "word"}).content
-#             st.download_button("⬇️ Download ALL as Word ZIP", data=zip_bytes,
-#                                file_name=f"AutoDocAI_{st.session_state.dataset_name}_word.zip",
-#                                mime="application/zip")
-#         with col_zip2:
-#             zip_bytes_pdf = requests.get(f"{API}/export/{st.session_state.dataset_id}/all/zip", params={"fmt": "pdf"}).content
-#             st.download_button("⬇️ Download ALL as PDF ZIP", data=zip_bytes_pdf,
-#                                file_name=f"AutoDocAI_{st.session_state.dataset_name}_pdf.zip",
-#                                mime="application/zip")
+#         col_z1, col_z2 = st.columns(2)
+
+#         with col_z1:
+#             try:
+#                 zip_word = requests.get(
+#                     f"{API}/export/{st.session_state.dataset_id}/all/zip",
+#                     params={"fmt": "word"},
+#                     timeout=120
+#                 ).content
+#                 st.download_button(
+#                     "⬇️ Download ALL as Word ZIP",
+#                     data=zip_word,
+#                     file_name=f"AutoDocAI_{clean_ds}_word.zip",
+#                     mime="application/zip",
+#                     key="dl_zip_word"
+#                 )
+#             except Exception as e:
+#                 st.error(f"ZIP Word export failed: {e}")
+
+#         with col_z2:
+#             try:
+#                 zip_pdf = requests.get(
+#                     f"{API}/export/{st.session_state.dataset_id}/all/zip",
+#                     params={"fmt": "pdf"},
+#                     timeout=120
+#                 ).content
+#                 st.download_button(
+#                     "⬇️ Download ALL as PDF ZIP",
+#                     data=zip_pdf,
+#                     file_name=f"AutoDocAI_{clean_ds}_pdf.zip",
+#                     mime="application/zip",
+#                     key="dl_zip_pdf"
+#                 )
+#             except Exception as e:
+#                 st.error(f"ZIP PDF export failed: {e}")
 
 
 # # ─────────────────────────────────────────────────────────────────────────────
@@ -321,15 +456,14 @@
 
 #     st.caption(f"Ask anything about **{st.session_state.dataset_name}** — powered by metadata context")
 
-#     # Suggested questions
 #     st.subheader("💡 Suggested questions")
 #     suggestions = [
-#         f"What tables are in this model?",
-#         f"What does the largest table contain?",
-#         f"Explain the key measures and what they calculate",
-#         f"What are the relationships between tables?",
-#         f"Which tables are fact tables and which are dimensions?",
-#         f"What data sources feed into this model?",
+#         "What tables are in this model?",
+#         "What does the largest table contain?",
+#         "Explain the key measures and what they calculate",
+#         "What are the relationships between tables?",
+#         "Which tables are fact tables and which are dimensions?",
+#         "What data sources feed into this model?",
 #     ]
 #     cols = st.columns(3)
 #     for i, sug in enumerate(suggestions):
@@ -338,7 +472,6 @@
 
 #     st.divider()
 
-#     # Chat history display
 #     if st.session_state.chat_history:
 #         st.subheader("Conversation")
 #         for msg in st.session_state.chat_history:
@@ -347,7 +480,6 @@
 #             else:
 #                 st.markdown(f'<div class="chat-bot">🤖 **AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
 
-#     # Input
 #     question = st.text_input(
 #         "Ask a question",
 #         placeholder="e.g. What does the Sales_Fact table contain?",
@@ -409,7 +541,6 @@
 #                     f"/diff/{st.session_state.dataset_id}",
 #                     params={"token": token_for_diff},
 #                 )
-
 #             if result:
 #                 st.session_state.diff_result = result
 
@@ -420,17 +551,13 @@
 #             st.success("✅ No changes detected — all documents are up to date.")
 #         else:
 #             st.warning(f"⚠️ {diff['change_count']} changes detected!")
-
-#             # Display changes
 #             st.subheader("What Changed")
 #             st.markdown(diff["display_summary"])
 
-#             # AI narrative
 #             if diff.get("narrative"):
 #                 st.subheader("📝 AI Change Narrative")
 #                 st.markdown(diff["narrative"])
 
-#             # Docs to regenerate
 #             if diff.get("docs_to_regenerate"):
 #                 st.subheader("📄 Documents Needing Regeneration")
 #                 st.write(", ".join([d.upper() for d in diff["docs_to_regenerate"]]))
@@ -445,10 +572,15 @@
 #                             }
 #                         )
 #                     if regen_result and regen_result.get("success"):
-#                         # Merge updated docs
 #                         if not st.session_state.docs:
 #                             st.session_state.docs = {}
 #                         st.session_state.docs.update(regen_result.get("docs", {}))
+#                         # Clear cached bytes for regenerated docs
+#                         for dt in regen_result.get("regenerated", []):
+#                             for fmt in ("word", "pdf"):
+#                                 bkey = f"_bytes_{dt}_{fmt}"
+#                                 if bkey in st.session_state:
+#                                     del st.session_state[bkey]
 #                         st.success(f"✅ Regenerated: {', '.join(regen_result['regenerated'])}")
 
 
@@ -475,7 +607,6 @@
 #         score = audit.get("overall_score", 0)
 #         grade = audit.get("grade", "?")
 
-#         # Overall score
 #         score_class = "score-high" if score >= 75 else ("score-mid" if score >= 50 else "score-low")
 #         col1, col2, col3 = st.columns(3)
 #         with col1:
@@ -485,7 +616,6 @@
 #         with col3:
 #             st.markdown(f'<div class="metric-card"><div style="font-size:1.5rem;font-weight:700">{st.session_state.dataset_name}</div><div>Dataset</div></div>', unsafe_allow_html=True)
 
-#         # Category scores
 #         st.subheader("Category Breakdown")
 #         categories = audit.get("categories", {})
 #         for cat_key, cat_data in categories.items():
@@ -495,7 +625,6 @@
 #             with col_l:
 #                 st.caption(label)
 #             with col_b:
-#                 color = "green" if cat_score >= 75 else ("orange" if cat_score >= 50 else "red")
 #                 st.progress(cat_score / 100)
 #             with col_s:
 #                 st.caption(f"**{cat_score}**")
@@ -505,7 +634,6 @@
 #                     for gap in cat_data["gaps"]:
 #                         st.caption(f"⚠️ {gap}")
 
-#         # Risks and recommendations
 #         col_r, col_rec = st.columns(2)
 #         with col_r:
 #             st.subheader("🚨 Top Risks")
@@ -544,108 +672,6 @@
 #                     col1.metric("Tables", v["table_count"])
 #                     col2.metric("Measures", v["measure_count"])
 #                     col3.metric("Changes from prev", v.get("change_count", 0))
-
-
-# # ─────────────────────────────────────────────────────────────────────────────
-# # PAGE: WEBHOOK LOG
-# # ─────────────────────────────────────────────────────────────────────────────
-# elif "Webhook" in page:
-#     st.header("🔗 GitHub Webhook Log")
-#     st.caption("Live log of every GitHub push event received by AutoDocAI.")
-
-#     with st.expander("📖 Setup Instructions", expanded=not st.session_state.connected):
-#         st.markdown("""
-# ### Step 1 — Make your server public with ngrok
-# ```bash
-# # Install
-# pip install pyngrok
-# # OR download from https://ngrok.com
-
-# # Run (in a new terminal, while main.py is running)
-# ngrok http 8000
-
-# # You'll see something like:
-# # Forwarding  https://abc123.ngrok-free.app → localhost:8000
-# # Copy that https URL
-# ```
-
-# ### Step 2 — Add webhook in GitHub
-# 1. Go to your GitHub repo
-# 2. **Settings** → **Webhooks** → **Add webhook**
-# 3. Fill in:
-#    - **Payload URL**: `https://abc123.ngrok-free.app/webhook/github`
-#    - **Content type**: `application/json`
-#    - **Secret**: same value as `GITHUB_WEBHOOK_SECRET` in your `.env`
-#    - **Which events**: ✅ Just the **push** event
-# 4. Click **Add webhook** — GitHub will send a ping immediately to test it
-
-# ### Step 3 — Add to your .env
-# ```
-# GITHUB_WEBHOOK_SECRET=your_secret_here
-# POWERBI_WEBHOOK_TOKEN=your_pbi_bearer_token
-# ```
-
-# ### What happens on every push
-# ```
-# git push origin main
-#       ↓
-# GitHub → POST /webhook/github
-#       ↓
-# AutoDocAI re-pulls PBI metadata
-#       ↓
-# Detects what changed (tables / measures / relationships)
-#       ↓
-# Regenerates only the affected documents
-#       ↓
-# Docs updated in the app automatically
-# ```
-#         """)
-
-#     col_r, col_c = st.columns([1, 1])
-#     with col_r:
-#         if st.button("🔄 Refresh Log"):
-#             st.rerun()
-#     with col_c:
-#         if st.button("🗑️ Clear Log"):
-#             requests.delete(f"{API}/webhook/log")
-#             st.rerun()
-
-#     log_data = api_get("/webhook/log")
-#     if log_data:
-#         events = log_data.get("events", [])
-#         total  = log_data.get("total", 0)
-
-#         if not events:
-#             st.info("No webhook events received yet. Push to GitHub after setup to see events here.")
-#         else:
-#             st.success(f"**{total}** webhook event(s) received")
-#             for ev in events:
-#                 status = ev.get("status", "")
-#                 icon = (
-#                     "✅" if "regenerat" in status else
-#                     "⚠️" if "skipped"   in status else
-#                     "❌" if "error"     in status else
-#                     "ℹ️"
-#                 )
-#                 label = (
-#                     f"{icon} **{ev['event_type'].upper()}** — "
-#                     f"{ev.get('repository','?')} — "
-#                     f"{ev.get('timestamp','')[:16].replace('T',' ')}"
-#                 )
-#                 with st.expander(label):
-#                     col1, col2, col3, col4 = st.columns(4)
-#                     col1.metric("Pusher",  ev.get("pusher", "?"))
-#                     col2.metric("Commits", ev.get("commits", 0))
-#                     col3.metric("Branch",  ev.get("ref","").replace("refs/heads/",""))
-#                     col4.metric("Status",  status[:20])
-
-#                     if ev.get("docs_regenerated"):
-#                         st.write("**Docs regenerated:**", ", ".join(ev["docs_regenerated"]).upper())
-#                     st.caption(f"Delivery ID: `{ev.get('delivery_id','?')}`")
-
-
-
-
 
 
 
@@ -736,7 +762,6 @@ with st.sidebar:
 
     st.divider()
 
-    # Navigation
     page = st.radio(
         "Navigate",
         ["🔌 Connect", "📄 Generate Docs", "💬 Chat Q&A",
@@ -746,12 +771,12 @@ with st.sidebar:
 
     st.divider()
 
-    # Session status
     if st.session_state.connected:
         st.success(f"✅ Connected")
         st.caption(f"**Dataset:** {st.session_state.dataset_name}")
         if st.session_state.docs:
-            doc_count = len([k for k in st.session_state.docs if not k.startswith("_") and k != "audit_score"])
+            doc_count = len([k for k in st.session_state.docs
+                             if not k.startswith("_") and k != "audit_score"])
             st.caption(f"**Docs generated:** {doc_count}")
         if st.session_state.audit_score:
             score = st.session_state.audit_score.get("overall_score", 0)
@@ -860,6 +885,10 @@ if "Connect" in page:
                 st.session_state.dataset_id = dataset_id
                 st.session_state.dataset_name = dataset_name
                 st.session_state.token = token
+                # Clear any stale cached export bytes from a previous session
+                for k in list(st.session_state.keys()):
+                    if k.startswith("_bytes_"):
+                        del st.session_state[k]
 
                 st.success("✅ Connected successfully!")
 
@@ -887,146 +916,206 @@ elif "Generate" in page:
 
     st.caption(f"Dataset: **{st.session_state.dataset_name}**")
 
-    col1, col2 = st.columns([2, 1])
-    with col1:
-        if st.button("⚡ Generate ALL Documents", use_container_width=True):
-            progress = st.progress(0, text="Starting generation...")
-            docs_result = None
+    DOC_TYPES = [
+        ("brd",       "📋 BRD",        "Business Requirements Document"),
+        ("tdd",       "⚙️ TDD",         "Technical Design Document"),
+        ("fdd",       "🗂️ FDD",         "Functional Design Document"),
+        ("s2t",       "🔁 S2T Map",     "Source-to-Target Mapping"),
+        ("qa_report", "✅ QA Report",   "QA Validation Report"),
+    ]
 
-            with st.spinner("Generating all 5 documents + audit score..."):
-                progress.progress(10, text="Calling AI engine...")
-                docs_result = api_get("/generate/all", params={"dataset_id": st.session_state.dataset_id})
-                progress.progress(100, text="Complete!")
+    DOC_LABELS = {k: f"{emoji} {label}" for k, emoji, label in DOC_TYPES}
 
-            if docs_result and docs_result.get("success"):
-                st.session_state.docs = docs_result["docs"]
-                st.session_state.audit_score = docs_result.get("audit")
-                st.success(f"✅ Generated {len(docs_result['docs_generated'])} documents!")
-                st.metric("Audit Score", f"{docs_result['audit_score']}/100 ({docs_result['audit_grade']})")
+    clean_ds = "".join(
+        c for c in (st.session_state.dataset_name or "dataset")
+        if c.isalnum() or c in " _-"
+    ).strip() or "dataset"
 
-    with col2:
-        st.caption("Or generate individually:")
-        for doc_type, label in [("brd", "BRD"), ("tdd", "TDD"), ("fdd", "FDD"), ("s2t", "S2T Map"), ("qa_report", "QA Report")]:
-            if st.button(f"Generate {label}"):
-                with st.spinner(f"Generating {label}..."):
-                    try:
-                        # Use POST with JSON body for clarity
-                        r = requests.post(
-                            f"{API}/generate/{doc_type}",
-                            params={"dataset_id": st.session_state.dataset_id},
-                            timeout=120
-                        ).json()
-                    except Exception as e:
-                        st.error(f"API Error: {str(e)}")
-                        r = None
-                
-                if r and r.get("success"):
-                    if not st.session_state.docs:
-                        st.session_state.docs = {}
-                    st.session_state.docs[doc_type] = r.get("content", "")
-                    st.success(f"✅ {label} generated!")
-                    # Force a rerun to display new content
-                    st.rerun()
-                elif r:
-                    st.error(f"Generation failed: {r.get('detail', 'Unknown error')}")
+    # ── Generate ALL ──────────────────────────────────────────────────────────
+    if st.button("⚡ Generate ALL 5 Documents", use_container_width=True, key="gen_all_btn"):
+        progress = st.progress(0, text="Starting...")
+        if not st.session_state.docs:
+            st.session_state.docs = {}
+        # Clear ALL cached bytes before generating fresh
+        for k in list(st.session_state.keys()):
+            if k.startswith("_bytes_"):
+                del st.session_state[k]
+
+        for i, (doc_type, short_label, full_label) in enumerate(DOC_TYPES):
+            progress.progress(i * 20, text=f"Generating {full_label}...")
+            try:
+                resp = requests.post(
+                    f"{API}/generate/{doc_type}",
+                    params={"dataset_id": st.session_state.dataset_id},
+                    timeout=180,
+                )
+                if resp.ok:
+                    data = resp.json()
+                    if data.get("success") and data.get("content"):
+                        st.session_state.docs[doc_type] = data["content"]
+                        st.toast(f"✅ {full_label} done")
+                    else:
+                        st.error(f"{doc_type}: {data.get('detail','empty response')}")
                 else:
-                    st.error(f"Failed to generate {label}")
+                    st.error(f"{doc_type}: HTTP {resp.status_code}")
+            except Exception as e:
+                st.error(f"{doc_type} error: {e}")
 
-    # Display generated docs
-    if st.session_state.docs:
+        progress.progress(100, text="All done!")
+        st.rerun()
+
+    st.divider()
+    st.caption("Or generate each document individually:")
+
+    # ── Individual generate buttons — each with unique key ────────────────────
+    btn_cols = st.columns(5)
+    for col, (doc_type, short_label, full_label) in zip(btn_cols, DOC_TYPES):
+        already = "✓ " if (st.session_state.docs or {}).get(doc_type) else ""
+        if col.button(f"{already}{short_label}", key=f"gen_btn_{doc_type}", use_container_width=True):
+            with st.spinner(f"Generating {full_label}..."):
+                try:
+                    resp = requests.post(
+                        f"{API}/generate/{doc_type}",
+                        params={"dataset_id": st.session_state.dataset_id},
+                        timeout=180,
+                    )
+                    if resp.ok:
+                        data = resp.json()
+                        if data.get("success") and data.get("content"):
+                            if not st.session_state.docs:
+                                st.session_state.docs = {}
+                            # Store ONLY this doc_type — never touch other keys
+                            st.session_state.docs[doc_type] = data["content"]
+                            # Clear cached export bytes for this doc_type only
+                            for fmt in ("word", "pdf"):
+                                bkey = f"_bytes_{doc_type}_{fmt}"
+                                if bkey in st.session_state:
+                                    del st.session_state[bkey]
+                            st.success(f"✅ {full_label} generated! ({len(data['content']):,} chars)")
+                            st.rerun()
+                        else:
+                            st.error(f"Failed: {data.get('detail', 'empty response')}")
+                    else:
+                        st.error(f"HTTP {resp.status_code}: {resp.text[:200]}")
+                except Exception as e:
+                    st.error(f"Error: {e}")
+
+    # ── Display tabs ──────────────────────────────────────────────────────────
+    docs = st.session_state.docs or {}
+    doc_items = [
+        (doc_type, full_label, docs[doc_type])
+        for doc_type, short_label, full_label in DOC_TYPES
+        if doc_type in docs and isinstance(docs[doc_type], str) and docs[doc_type]
+    ]
+
+    if not doc_items:
+        st.info("No documents generated yet. Click a button above.")
+    else:
         st.divider()
-        st.subheader("📂 Generated Documents")
-        
-        # DEBUG: Show what's actually stored
-        with st.expander("🔍 Debug Info (Click to expand)"):
-            st.write("**Stored Documents in Session:**")
-            for key, content in st.session_state.docs.items():
-                if not key.startswith("_"):
-                    content_preview = content[:100] + "..." if isinstance(content, str) and len(content) > 100 else content
-                    st.write(f"- **{key}**: {len(content)} chars - {content_preview[:50]}")
-            
-            st.divider()
-            st.write("**Backend Debug Endpoints:**")
-            st.code(f"http://localhost:8000/export/{st.session_state.dataset_id}/verify")
-            st.caption("Click the link above to see what documents are stored on the backend")
-            
-            st.code(f"http://localhost:8000/test/prompt/brd?dataset_id={st.session_state.dataset_id}")
-            st.caption("Change 'brd' to 'tdd', 'fdd', etc. to see which prompts are being used for each document type")
+        st.subheader(f"📂 Generated Documents ({len(doc_items)}/5)")
 
-        DOC_LABELS = {
-            "brd": "📋 Business Requirements Document",
-            "tdd": "⚙️ Technical Design Document",
-            "fdd": "🗂️ Functional Design Document",
-            "s2t": "🔁 Source-to-Target Mapping",
-            "qa_report": "✅ QA Validation Report",
-        }
+        tab_labels = [full_label for _, full_label, _ in doc_items]
+        tabs = st.tabs(tab_labels)
 
-        tabs = st.tabs([DOC_LABELS.get(k, k) for k in st.session_state.docs.keys()
-                        if not k.startswith("_") and k != "audit_score" and isinstance(st.session_state.docs[k], str)])
-
-        doc_items = [(k, v) for k, v in st.session_state.docs.items()
-                     if not k.startswith("_") and k != "audit_score" and isinstance(v, str)]
-
-        for tab, (doc_type, content) in zip(tabs, doc_items):
+        for tab, (doc_type, full_label, content) in zip(tabs, doc_items):
             with tab:
-                st.text_area("", value=content, height=400, key=f"doc_{doc_type}", label_visibility="collapsed")
+                st.caption(f"**{full_label}** · {len(content):,} characters")
 
-                col_w, col_p, col_z = st.columns(3)
+                # Display content — unique key per doc_type
+                st.text_area(
+                    "Content",
+                    value=content,
+                    height=420,
+                    key=f"preview_{doc_type}",
+                    label_visibility="collapsed",
+                )
+
+                st.divider()
+                col_w, col_p = st.columns(2)
+
+                # ── Word download — fetch fresh for THIS doc_type ─────────────
                 with col_w:
-                    try:
-                        word_bytes = requests.get(
-                            f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
-                            params={"fmt": "word"},
-                            timeout=60
-                        ).content
-                        # Proper filename with document label
-                        doc_label = DOC_LABELS.get(doc_type, doc_type.upper()).replace("📋 ", "").replace("⚙️ ", "").replace("🗂️ ", "").replace("🔁 ", "").replace("✅ ", "")
+                    word_key = f"_bytes_{doc_type}_word"
+                    if word_key not in st.session_state:
+                        try:
+                            r = requests.get(
+                                f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
+                                params={"fmt": "word"},
+                                timeout=60,
+                            )
+                            st.session_state[word_key] = r.content if r.ok else None
+                        except Exception:
+                            st.session_state[word_key] = None
+
+                    if st.session_state.get(word_key):
                         st.download_button(
-                            f"⬇️ Download {doc_label} (Word)",
-                            data=word_bytes,
-                            file_name=f"{doc_type}_{st.session_state.dataset_name}.docx",
+                            label=f"⬇️ Download {doc_type.upper()} — Word",
+                            data=st.session_state[word_key],
+                            file_name=f"{doc_type}_{clean_ds}.docx",
                             mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                            key=f"word_{doc_type}_{doc_label}",
+                            key=f"dl_word_{doc_type}",
                         )
-                    except Exception as e:
-                        st.error(f"Failed to download Word: {str(e)}")
+                    else:
+                        if st.button("🔄 Retry Word", key=f"retry_word_{doc_type}"):
+                            if word_key in st.session_state:
+                                del st.session_state[word_key]
+                            st.rerun()
 
+                # ── PDF download — fetch fresh for THIS doc_type ──────────────
                 with col_p:
-                    try:
-                        pdf_bytes = requests.get(
-                            f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
-                            params={"fmt": "pdf"},
-                            timeout=60
-                        ).content
-                        # Proper filename with document label
-                        doc_label = DOC_LABELS.get(doc_type, doc_type.upper()).replace("📋 ", "").replace("⚙️ ", "").replace("🗂️ ", "").replace("🔁 ", "").replace("✅ ", "")
+                    pdf_key = f"_bytes_{doc_type}_pdf"
+                    if pdf_key not in st.session_state:
+                        try:
+                            r = requests.get(
+                                f"{API}/export/{st.session_state.dataset_id}/{doc_type}",
+                                params={"fmt": "pdf"},
+                                timeout=60,
+                            )
+                            st.session_state[pdf_key] = r.content if r.ok else None
+                        except Exception:
+                            st.session_state[pdf_key] = None
+
+                    if st.session_state.get(pdf_key):
                         st.download_button(
-                            f"⬇️ Download {doc_label} (PDF)",
-                            data=pdf_bytes,
-                            file_name=f"{doc_type}_{st.session_state.dataset_name}.pdf",
+                            label=f"⬇️ Download {doc_type.upper()} — PDF",
+                            data=st.session_state[pdf_key],
+                            file_name=f"{doc_type}_{clean_ds}.pdf",
                             mime="application/pdf",
-                            key=f"pdf_{doc_type}_{doc_label}",
+                            key=f"dl_pdf_{doc_type}",
                         )
-                    except Exception as e:
-                        st.error(f"Failed to download PDF: {str(e)}")
+                    else:
+                        if st.button("🔄 Retry PDF", key=f"retry_pdf_{doc_type}"):
+                            if pdf_key in st.session_state:
+                                del st.session_state[pdf_key]
+                            st.rerun()
 
-        st.divider()
-        col_zip1, col_zip2 = st.columns(2)
-        with col_zip1:
-            zip_bytes = requests.get(f"{API}/export/{st.session_state.dataset_id}/all/zip", params={"fmt": "word"}).content
-            st.download_button("⬇️ Download ALL as Word ZIP", data=zip_bytes,
-                               file_name=f"AutoDocAI_{st.session_state.dataset_name}_word.zip",
-                               mime="application/zip")
-        with col_zip2:
-            zip_bytes_pdf = requests.get(f"{API}/export/{st.session_state.dataset_id}/all/zip", params={"fmt": "pdf"}).content
-            st.download_button("⬇️ Download ALL as PDF ZIP", data=zip_bytes_pdf,
-                               file_name=f"AutoDocAI_{st.session_state.dataset_name}_pdf.zip",
-                               mime="application/zip")
+        # ── ZIP all ───────────────────────────────────────────────────────────
+        if len(doc_items) > 1:
+            st.divider()
+            col_z1, col_z2 = st.columns(2)
+            with col_z1:
+                try:
+                    zw = requests.get(
+                        f"{API}/export/{st.session_state.dataset_id}/all/zip",
+                        params={"fmt": "word"}, timeout=120
+                    ).content
+                    st.download_button("⬇️ All Docs — Word ZIP", data=zw,
+                                       file_name=f"AutoDocAI_{clean_ds}_word.zip",
+                                       mime="application/zip", key="dl_zip_word")
+                except Exception as e:
+                    st.error(f"ZIP error: {e}")
+            with col_z2:
+                try:
+                    zp = requests.get(
+                        f"{API}/export/{st.session_state.dataset_id}/all/zip",
+                        params={"fmt": "pdf"}, timeout=120
+                    ).content
+                    st.download_button("⬇️ All Docs — PDF ZIP", data=zp,
+                                       file_name=f"AutoDocAI_{clean_ds}_pdf.zip",
+                                       mime="application/zip", key="dl_zip_pdf")
+                except Exception as e:
+                    st.error(f"ZIP error: {e}")
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# PAGE: CHAT Q&A
-# ─────────────────────────────────────────────────────────────────────────────
 elif "Chat" in page:
     st.header("💬 Chat with Your Data Model")
 
@@ -1036,15 +1125,14 @@ elif "Chat" in page:
 
     st.caption(f"Ask anything about **{st.session_state.dataset_name}** — powered by metadata context")
 
-    # Suggested questions
     st.subheader("💡 Suggested questions")
     suggestions = [
-        f"What tables are in this model?",
-        f"What does the largest table contain?",
-        f"Explain the key measures and what they calculate",
-        f"What are the relationships between tables?",
-        f"Which tables are fact tables and which are dimensions?",
-        f"What data sources feed into this model?",
+        "What tables are in this model?",
+        "What does the largest table contain?",
+        "Explain the key measures and what they calculate",
+        "What are the relationships between tables?",
+        "Which tables are fact tables and which are dimensions?",
+        "What data sources feed into this model?",
     ]
     cols = st.columns(3)
     for i, sug in enumerate(suggestions):
@@ -1053,7 +1141,6 @@ elif "Chat" in page:
 
     st.divider()
 
-    # Chat history display
     if st.session_state.chat_history:
         st.subheader("Conversation")
         for msg in st.session_state.chat_history:
@@ -1062,7 +1149,6 @@ elif "Chat" in page:
             else:
                 st.markdown(f'<div class="chat-bot">🤖 **AutoDocAI:** {msg["content"]}</div>', unsafe_allow_html=True)
 
-    # Input
     question = st.text_input(
         "Ask a question",
         placeholder="e.g. What does the Sales_Fact table contain?",
@@ -1124,7 +1210,6 @@ elif "Change" in page:
                     f"/diff/{st.session_state.dataset_id}",
                     params={"token": token_for_diff},
                 )
-
             if result:
                 st.session_state.diff_result = result
 
@@ -1135,17 +1220,13 @@ elif "Change" in page:
             st.success("✅ No changes detected — all documents are up to date.")
         else:
             st.warning(f"⚠️ {diff['change_count']} changes detected!")
-
-            # Display changes
             st.subheader("What Changed")
             st.markdown(diff["display_summary"])
 
-            # AI narrative
             if diff.get("narrative"):
                 st.subheader("📝 AI Change Narrative")
                 st.markdown(diff["narrative"])
 
-            # Docs to regenerate
             if diff.get("docs_to_regenerate"):
                 st.subheader("📄 Documents Needing Regeneration")
                 st.write(", ".join([d.upper() for d in diff["docs_to_regenerate"]]))
@@ -1160,10 +1241,15 @@ elif "Change" in page:
                             }
                         )
                     if regen_result and regen_result.get("success"):
-                        # Merge updated docs
                         if not st.session_state.docs:
                             st.session_state.docs = {}
                         st.session_state.docs.update(regen_result.get("docs", {}))
+                        # Clear cached bytes for regenerated docs
+                        for dt in regen_result.get("regenerated", []):
+                            for fmt in ("word", "pdf"):
+                                bkey = f"_bytes_{dt}_{fmt}"
+                                if bkey in st.session_state:
+                                    del st.session_state[bkey]
                         st.success(f"✅ Regenerated: {', '.join(regen_result['regenerated'])}")
 
 
@@ -1190,7 +1276,6 @@ elif "Audit" in page:
         score = audit.get("overall_score", 0)
         grade = audit.get("grade", "?")
 
-        # Overall score
         score_class = "score-high" if score >= 75 else ("score-mid" if score >= 50 else "score-low")
         col1, col2, col3 = st.columns(3)
         with col1:
@@ -1200,7 +1285,6 @@ elif "Audit" in page:
         with col3:
             st.markdown(f'<div class="metric-card"><div style="font-size:1.5rem;font-weight:700">{st.session_state.dataset_name}</div><div>Dataset</div></div>', unsafe_allow_html=True)
 
-        # Category scores
         st.subheader("Category Breakdown")
         categories = audit.get("categories", {})
         for cat_key, cat_data in categories.items():
@@ -1210,7 +1294,6 @@ elif "Audit" in page:
             with col_l:
                 st.caption(label)
             with col_b:
-                color = "green" if cat_score >= 75 else ("orange" if cat_score >= 50 else "red")
                 st.progress(cat_score / 100)
             with col_s:
                 st.caption(f"**{cat_score}**")
@@ -1220,7 +1303,6 @@ elif "Audit" in page:
                     for gap in cat_data["gaps"]:
                         st.caption(f"⚠️ {gap}")
 
-        # Risks and recommendations
         col_r, col_rec = st.columns(2)
         with col_r:
             st.subheader("🚨 Top Risks")
@@ -1259,101 +1341,3 @@ elif "Version" in page:
                     col1.metric("Tables", v["table_count"])
                     col2.metric("Measures", v["measure_count"])
                     col3.metric("Changes from prev", v.get("change_count", 0))
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# PAGE: WEBHOOK LOG
-# ─────────────────────────────────────────────────────────────────────────────
-elif "Webhook" in page:
-    st.header("🔗 GitHub Webhook Log")
-    st.caption("Live log of every GitHub push event received by AutoDocAI.")
-
-    with st.expander("📖 Setup Instructions", expanded=not st.session_state.connected):
-        st.markdown("""
-### Step 1 — Make your server public with ngrok
-```bash
-# Install
-pip install pyngrok
-# OR download from https://ngrok.com
-
-# Run (in a new terminal, while main.py is running)
-ngrok http 8000
-
-# You'll see something like:
-# Forwarding  https://abc123.ngrok-free.app → localhost:8000
-# Copy that https URL
-```
-
-### Step 2 — Add webhook in GitHub
-1. Go to your GitHub repo
-2. **Settings** → **Webhooks** → **Add webhook**
-3. Fill in:
-   - **Payload URL**: `https://abc123.ngrok-free.app/webhook/github`
-   - **Content type**: `application/json`
-   - **Secret**: same value as `GITHUB_WEBHOOK_SECRET` in your `.env`
-   - **Which events**: ✅ Just the **push** event
-4. Click **Add webhook** — GitHub will send a ping immediately to test it
-
-### Step 3 — Add to your .env
-```
-GITHUB_WEBHOOK_SECRET=your_secret_here
-POWERBI_WEBHOOK_TOKEN=your_pbi_bearer_token
-```
-
-### What happens on every push
-```
-git push origin main
-      ↓
-GitHub → POST /webhook/github
-      ↓
-AutoDocAI re-pulls PBI metadata
-      ↓
-Detects what changed (tables / measures / relationships)
-      ↓
-Regenerates only the affected documents
-      ↓
-Docs updated in the app automatically
-```
-        """)
-
-    col_r, col_c = st.columns([1, 1])
-    with col_r:
-        if st.button("🔄 Refresh Log"):
-            st.rerun()
-    with col_c:
-        if st.button("🗑️ Clear Log"):
-            requests.delete(f"{API}/webhook/log")
-            st.rerun()
-
-    log_data = api_get("/webhook/log")
-    if log_data:
-        events = log_data.get("events", [])
-        total  = log_data.get("total", 0)
-
-        if not events:
-            st.info("No webhook events received yet. Push to GitHub after setup to see events here.")
-        else:
-            st.success(f"**{total}** webhook event(s) received")
-            for ev in events:
-                status = ev.get("status", "")
-                icon = (
-                    "✅" if "regenerat" in status else
-                    "⚠️" if "skipped"   in status else
-                    "❌" if "error"     in status else
-                    "ℹ️"
-                )
-                label = (
-                    f"{icon} **{ev['event_type'].upper()}** — "
-                    f"{ev.get('repository','?')} — "
-                    f"{ev.get('timestamp','')[:16].replace('T',' ')}"
-                )
-                with st.expander(label):
-                    col1, col2, col3, col4 = st.columns(4)
-                    col1.metric("Pusher",  ev.get("pusher", "?"))
-                    col2.metric("Commits", ev.get("commits", 0))
-                    col3.metric("Branch",  ev.get("ref","").replace("refs/heads/",""))
-                    col4.metric("Status",  status[:20])
-
-                    if ev.get("docs_regenerated"):
-                        st.write("**Docs regenerated:**", ", ".join(ev["docs_regenerated"]).upper())
-                    st.caption(f"Delivery ID: `{ev.get('delivery_id','?')}`")
